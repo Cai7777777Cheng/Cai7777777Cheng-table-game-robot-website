@@ -660,7 +660,7 @@ a { color: inherit; text-decoration: none; }
   aspect-ratio: 16 / 9;
   min-height: 0;
 }
-#cards .card.how-locked { aspect-ratio: 8 / 5; }
+#cards .card.how-locked { aspect-ratio: 5 / 3; }
 .card img {
   width: 100%;
   height: 100%;
@@ -686,7 +686,7 @@ a { color: inherit; text-decoration: none; }
   right: auto;
   bottom: auto;
   width: 100%;
-  height: 120%;
+  height: 125%;
   object-fit: cover;
   object-position: center;
   background: transparent;
