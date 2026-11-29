@@ -2,16 +2,15 @@
  * True-center crossing for the How-to card row (#cards).
  *
  * delta = (row.top + row.height / 2) - (viewportHeight / 2)
- * viewportHeight is visualViewport.height when present, else innerHeight,
- * so a mobile URL bar that changes the visible height moves the center.
+ * viewportHeight is visualViewport.height when present, else innerHeight.
  *
- * Fire once the first time delta crosses 0 (sign change, including a fast
- * scroll that skips the exact pixel). |delta| <= 1 is treated as at-center
- * when a previous sample was already off-center.
+ * Fire each time delta crosses 0 (sign change, including a fast scroll that
+ * skips the exact pixel), or |delta| <= 1 after a previous off-center sample.
+ * Sitting at center does not keep firing. After a fire, disarm; the next
+ * off-center sample re-arms so a later crossing fires again.
  *
  * The first sample never fires. If it lands at center (hash/jump), wait
- * until the row leaves center and later crosses back. If it starts
- * off-center (typical: still below), fire on the first later crossing.
+ * until the row leaves center and later crosses back.
  * Being two-thirds visible or intersecting is not enough.
  */
 
@@ -20,11 +19,10 @@ export const HOW_TO_CENTER_EPS = 1
 export type HowToCenterState = {
   prev: number | null
   armed: boolean
-  fired: boolean
 }
 
 export function initialHowToCenterState(): HowToCenterState {
-  return { prev: null, armed: false, fired: false }
+  return { prev: null, armed: false }
 }
 
 export function howToViewportHeight(win: {
@@ -44,15 +42,11 @@ export function stepHowToCenter(
   delta: number,
   centerEpsilon = HOW_TO_CENTER_EPS,
 ): { state: HowToCenterState; justFired: boolean } {
-  if (state.fired) {
-    return { state, justFired: false }
-  }
-
   const atCenter = Math.abs(delta) <= centerEpsilon
 
   if (state.prev === null) {
     return {
-      state: { prev: delta, armed: !atCenter, fired: false },
+      state: { prev: delta, armed: !atCenter },
       justFired: false,
     }
   }
@@ -61,17 +55,24 @@ export function stepHowToCenter(
   let justFired = false
 
   if (atCenter) {
-    if (armed) justFired = true
+    if (armed) {
+      justFired = true
+      armed = false
+    }
   } else {
     const wasArmed = armed
-    armed = true
     const prevSign = Math.sign(state.prev)
     const nextSign = Math.sign(delta)
-    if (wasArmed && prevSign !== 0 && prevSign !== nextSign) justFired = true
+    if (wasArmed && prevSign !== 0 && prevSign !== nextSign) {
+      justFired = true
+      armed = false
+    } else {
+      armed = true
+    }
   }
 
   return {
-    state: { prev: delta, armed, fired: justFired },
+    state: { prev: delta, armed },
     justFired,
   }
 }

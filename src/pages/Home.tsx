@@ -13,47 +13,32 @@ import {
 
 type HowToIntroPlayer = {
   playIntroOnce: () => void
-  unlockHover: () => void
 }
 
 const howToIntroPlayers = new Set<HowToIntroPlayer>()
-let howToIntroConsumed = false
 
 function registerHowToIntroPlayer(player: HowToIntroPlayer) {
   howToIntroPlayers.add(player)
-  // Late join after the once has been consumed (remount, or reduced motion):
-  // unlock hover, do not play again this page load.
-  if (howToIntroConsumed) player.unlockHover()
   return () => {
     howToIntroPlayers.delete(player)
   }
 }
 
-function skipHowToIntroForReducedMotion() {
-  if (howToIntroConsumed) return
-  howToIntroConsumed = true
-  howToIntroPlayers.forEach((player) => player.unlockHover())
-}
-
 function fireHowToIntro() {
-  if (howToIntroConsumed) return
-  howToIntroConsumed = true
   howToIntroPlayers.forEach((player) => player.playIntroOnce())
 }
 
-// Owns the #cards true-center detector. Both How-to clips subscribe and play
-// once on the first crossing; later visits and remounts do not play again.
+// Owns the #cards true-center detector. Both How-to clips subscribe.
+// Every true-center crossing plays once (muted, not looping), then idle.
+// Hover is not gated; it works before and after any crossing.
 function useHowToCenterIntro(
   rowRef: { current: HTMLElement | null },
   reduceMotion: boolean,
 ) {
   useEffect(() => {
-    if (reduceMotion) {
-      skipHowToIntroForReducedMotion()
-      return
-    }
+    if (reduceMotion) return
     const row = rowRef.current
-    if (!row || howToIntroConsumed) return
+    if (!row) return
 
     let state: HowToCenterState = initialHowToCenterState()
     let raf = 0
@@ -65,7 +50,6 @@ function useHowToCenterIntro(
     }
 
     const sample = () => {
-      if (howToIntroConsumed) return
       const delta = measure()
       if (delta == null) return
       const result = stepHowToCenter(state, delta)
@@ -211,10 +195,7 @@ const HowToClip = memo(function HowToClip() {
   const hoveringRef = useRef(false)
   const loopRef = useRef(false)
   const wrappingRef = useRef(false)
-  const introPlayedRef = useRef(false)
-  const hoverUnlockedRef = useRef(false)
   const introApiRef = useRef<HowToIntroPlayer | null>(null)
-  const introUnlockTimer = useRef(0)
 
   const paint = (video: HTMLVideoElement) => {
     const hold = holdRef.current
@@ -237,7 +218,6 @@ const HowToClip = memo(function HowToClip() {
     hoveringRef.current = false
     loopRef.current = false
     wrappingRef.current = false
-    if (introPlayedRef.current) hoverUnlockedRef.current = true
     posterRef.current?.classList.add('on')
     const video = videoRef.current
     if (!video) return
@@ -340,7 +320,6 @@ const HowToClip = memo(function HowToClip() {
   const recentTouch = () => performance.now() - touchAtRef.current < 800
 
   const beginHowHover = (pointerType?: string) => {
-    if (!hoverUnlockedRef.current) return
     if (pointerType === 'touch') return
     if (pointerType && pointerType !== 'mouse' && pointerType !== 'pen') return
     if (recentTouch()) return
@@ -350,7 +329,6 @@ const HowToClip = memo(function HowToClip() {
   }
 
   const endHowHover = (pointerType?: string) => {
-    if (!hoverUnlockedRef.current) return
     if (pointerType === 'touch') return
     if (pointerType && pointerType !== 'mouse' && pointerType !== 'pen') return
     if (recentTouch()) return
@@ -358,32 +336,24 @@ const HowToClip = memo(function HowToClip() {
     showHowStill()
   }
 
-  const unlockHover = () => {
-    introPlayedRef.current = true
-    hoverUnlockedRef.current = true
-  }
-
   const playIntroOnce = () => {
-    if (introPlayedRef.current) return
-    introPlayedRef.current = true
+    if (hoveringRef.current) return
+    if (loopRef.current) return
+    const video = videoRef.current
+    if (video && !video.paused && !video.ended) return
     playHow(false)
-    window.clearTimeout(introUnlockTimer.current)
-    introUnlockTimer.current = window.setTimeout(() => {
-      hoverUnlockedRef.current = true
-    }, 10000)
   }
 
-  introApiRef.current = { playIntroOnce, unlockHover }
+  introApiRef.current = { playIntroOnce }
 
   useEffect(() => {
     showHowStill()
-    return () => window.clearTimeout(introUnlockTimer.current)
+    return undefined
   }, [])
 
   useEffect(() => {
     const api: HowToIntroPlayer = {
       playIntroOnce: () => introApiRef.current?.playIntroOnce(),
-      unlockHover: () => introApiRef.current?.unlockHover(),
     }
     return registerHowToIntroPlayer(api)
   }, [])
@@ -402,12 +372,10 @@ const HowToClip = memo(function HowToClip() {
       onPointerEnter={(event) => beginHowHover(event.pointerType)}
       onPointerLeave={(event) => endHowHover(event.pointerType)}
       onClick={() => {
-        if (!hoverUnlockedRef.current) return
         if (pointerRef.current !== 'touch') return
         playHow(false)
       }}
       onKeyDown={(event) => {
-        if (!hoverUnlockedRef.current) return
         if (event.key !== 'Enter' && event.key !== ' ') return
         event.preventDefault()
         playHow(false)
@@ -463,10 +431,7 @@ const HowToLeftClip = memo(function HowToLeftClip() {
   const loopRef = useRef(false)
   const wrappingRef = useRef(false)
 
-  const introPlayedRef = useRef(false)
-  const hoverUnlockedRef = useRef(false)
   const introApiRef = useRef<HowToIntroPlayer | null>(null)
-  const introUnlockTimer = useRef(0)
 
   const lastFrameTime = (video: HTMLVideoElement) =>
     Number.isFinite(video.duration) ? Math.max(0, video.duration - 1 / 30) : 0
@@ -492,7 +457,6 @@ const HowToLeftClip = memo(function HowToLeftClip() {
     hoveringRef.current = false
     loopRef.current = false
     wrappingRef.current = false
-    if (introPlayedRef.current) hoverUnlockedRef.current = true
     posterRef.current?.classList.add('on')
     const video = videoRef.current
     if (!video) return
@@ -596,7 +560,6 @@ const HowToLeftClip = memo(function HowToLeftClip() {
   const recentTouch = () => performance.now() - touchAtRef.current < 800
 
   const beginHover = (pointerType?: string) => {
-    if (!hoverUnlockedRef.current) return
     if (pointerType === 'touch') return
     if (pointerType && pointerType !== 'mouse' && pointerType !== 'pen') return
     if (recentTouch()) return
@@ -606,7 +569,6 @@ const HowToLeftClip = memo(function HowToLeftClip() {
   }
 
   const endHover = (pointerType?: string) => {
-    if (!hoverUnlockedRef.current) return
     if (pointerType === 'touch') return
     if (pointerType && pointerType !== 'mouse' && pointerType !== 'pen') return
     if (recentTouch()) return
@@ -614,32 +576,24 @@ const HowToLeftClip = memo(function HowToLeftClip() {
     showLastFrame()
   }
 
-  const unlockHover = () => {
-    introPlayedRef.current = true
-    hoverUnlockedRef.current = true
-  }
-
   const playIntroOnce = () => {
-    if (introPlayedRef.current) return
-    introPlayedRef.current = true
+    if (hoveringRef.current) return
+    if (loopRef.current) return
+    const video = videoRef.current
+    if (video && !video.paused && !video.ended) return
     playHow(false)
-    window.clearTimeout(introUnlockTimer.current)
-    introUnlockTimer.current = window.setTimeout(() => {
-      hoverUnlockedRef.current = true
-    }, 10000)
   }
 
-  introApiRef.current = { playIntroOnce, unlockHover }
+  introApiRef.current = { playIntroOnce }
 
   useEffect(() => {
     showLastFrame()
-    return () => window.clearTimeout(introUnlockTimer.current)
+    return undefined
   }, [])
 
   useEffect(() => {
     const api: HowToIntroPlayer = {
       playIntroOnce: () => introApiRef.current?.playIntroOnce(),
-      unlockHover: () => introApiRef.current?.unlockHover(),
     }
     return registerHowToIntroPlayer(api)
   }, [])
@@ -658,12 +612,10 @@ const HowToLeftClip = memo(function HowToLeftClip() {
       onPointerEnter={(event) => beginHover(event.pointerType)}
       onPointerLeave={(event) => endHover(event.pointerType)}
       onClick={() => {
-        if (!hoverUnlockedRef.current) return
         if (pointerRef.current !== 'touch') return
         playHow(false)
       }}
       onKeyDown={(event) => {
-        if (!hoverUnlockedRef.current) return
         if (event.key !== 'Enter' && event.key !== ' ') return
         event.preventDefault()
         playHow(false)
