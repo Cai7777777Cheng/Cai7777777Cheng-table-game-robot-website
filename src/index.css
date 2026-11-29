@@ -121,6 +121,23 @@ a { color: inherit; text-decoration: none; }
   object-fit: contain;
   object-position: center;
 }
+.lower-seam {
+  background: #fff;
+}
+
+.lower-seam-frame {
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  background: #fff;
+}
+
+.lower-seam-frame img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  object-position: center;
+}
 .hero-fade { display: none; }
 
 .ux {
