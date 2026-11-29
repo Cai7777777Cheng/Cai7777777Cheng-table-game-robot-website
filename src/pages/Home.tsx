@@ -104,6 +104,7 @@ const howLeftSrc = `${import.meta.env.BASE_URL}how-to-use-nomo-left.mp4`
 const howLeftPosterSrc = `${import.meta.env.BASE_URL}how-to-use-nomo-left-poster.jpg`
 const howRightSrc = `${import.meta.env.BASE_URL}how-to-use-nomo-right-v1.jpg`
 const lowerSeamSrc = `${import.meta.env.BASE_URL}nomo-lower-fabric-seam-v1.png`
+const torsoSeamSrc = `${import.meta.env.BASE_URL}nomo-torso-knit-seam-v1.png`
 
 let howSample: HTMLCanvasElement | null = null
 
@@ -1045,6 +1046,17 @@ export function Home() {
           <img
             src={lowerSeamSrc}
             alt="Nomo’s lower body"
+            width={5248}
+            height={2952}
+          />
+        </div>
+      </section>
+
+      <section className="lower-seam" aria-label="Nomo torso">
+        <div className="lower-seam-frame">
+          <img
+            src={torsoSeamSrc}
+            alt="Nomo’s torso"
             width={5248}
             height={2952}
           />
