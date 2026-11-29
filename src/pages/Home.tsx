@@ -105,6 +105,7 @@ const howLeftPosterSrc = `${import.meta.env.BASE_URL}how-to-use-nomo-left-poster
 const howRightSrc = `${import.meta.env.BASE_URL}how-to-use-nomo-right-v1.jpg`
 const lowerSeamSrc = `${import.meta.env.BASE_URL}nomo-lower-fabric-seam-v2.png`
 const torsoSeamSrc = `${import.meta.env.BASE_URL}nomo-torso-knit-seam-v1.png`
+const hapticNextSrc = `${import.meta.env.BASE_URL}haptic-link-next-v1.jpg`
 
 let howSample: HTMLCanvasElement | null = null
 
@@ -1064,6 +1065,20 @@ export function Home() {
       </section>
 
       <ScreenBreakdown id="ux" />
+
+      <section className="next-work" aria-label="Next">
+        <p className="next-work-title">Next</p>
+        <a className="next-work-link" href="https://cai7777777cheng.github.io/HapticLink-Website/">
+          <div className="next-work-frame">
+            <img
+              src={hapticNextSrc}
+              alt="HapticLink"
+              width={10132}
+              height={7143}
+            />
+          </div>
+        </a>
+      </section>
     </main>
   )
 }
