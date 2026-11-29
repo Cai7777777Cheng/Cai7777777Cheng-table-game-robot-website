@@ -3,6 +3,109 @@ import { motion, useReducedMotion } from 'framer-motion'
 import { DragReveal } from '../components/DragReveal.tsx'
 import { ProjectStory } from '../components/ProjectStory.tsx'
 import { ScreenBreakdown } from '../components/ScreenBreakdown.tsx'
+import {
+  howToCenterDelta,
+  howToViewportHeight,
+  initialHowToCenterState,
+  stepHowToCenter,
+  type HowToCenterState,
+} from './howToCenter.ts'
+
+type HowToIntroPlayer = {
+  playIntroOnce: () => void
+  unlockHover: () => void
+}
+
+const howToIntroPlayers = new Set<HowToIntroPlayer>()
+let howToIntroConsumed = false
+
+function registerHowToIntroPlayer(player: HowToIntroPlayer) {
+  howToIntroPlayers.add(player)
+  // Late join after the once has been consumed (remount, or reduced motion):
+  // unlock hover, do not play again this page load.
+  if (howToIntroConsumed) player.unlockHover()
+  return () => {
+    howToIntroPlayers.delete(player)
+  }
+}
+
+function skipHowToIntroForReducedMotion() {
+  if (howToIntroConsumed) return
+  howToIntroConsumed = true
+  howToIntroPlayers.forEach((player) => player.unlockHover())
+}
+
+function fireHowToIntro() {
+  if (howToIntroConsumed) return
+  howToIntroConsumed = true
+  howToIntroPlayers.forEach((player) => player.playIntroOnce())
+}
+
+// Owns the #cards true-center detector. Both How-to clips subscribe and play
+// once on the first crossing; later visits and remounts do not play again.
+function useHowToCenterIntro(
+  rowRef: { current: HTMLElement | null },
+  reduceMotion: boolean,
+) {
+  useEffect(() => {
+    if (reduceMotion) {
+      skipHowToIntroForReducedMotion()
+      return
+    }
+    const row = rowRef.current
+    if (!row || howToIntroConsumed) return
+
+    let state: HowToCenterState = initialHowToCenterState()
+    let raf = 0
+
+    const measure = (): number | null => {
+      const rect = row.getBoundingClientRect()
+      if (rect.height < 1) return null
+      return howToCenterDelta(rect.top, rect.height, howToViewportHeight(window))
+    }
+
+    const sample = () => {
+      if (howToIntroConsumed) return
+      const delta = measure()
+      if (delta == null) return
+      const result = stepHowToCenter(state, delta)
+      state = result.state
+      if (result.justFired) fireHowToIntro()
+    }
+
+    const onScroll = () => {
+      if (raf) return
+      raf = requestAnimationFrame(() => {
+        raf = 0
+        sample()
+      })
+    }
+
+    window.addEventListener('scroll', onScroll, { passive: true })
+    window.addEventListener('resize', onScroll, { passive: true })
+    window.addEventListener('hashchange', onScroll)
+    const vv = window.visualViewport
+    vv?.addEventListener('resize', onScroll, { passive: true })
+    vv?.addEventListener('scroll', onScroll, { passive: true })
+    let ro: ResizeObserver | undefined
+    if (typeof ResizeObserver !== 'undefined') {
+      ro = new ResizeObserver(onScroll)
+      ro.observe(row)
+    }
+    const boot = requestAnimationFrame(() => sample())
+
+    return () => {
+      if (raf) cancelAnimationFrame(raf)
+      cancelAnimationFrame(boot)
+      ro?.disconnect()
+      window.removeEventListener('scroll', onScroll)
+      window.removeEventListener('resize', onScroll)
+      window.removeEventListener('hashchange', onScroll)
+      vv?.removeEventListener('resize', onScroll)
+      vv?.removeEventListener('scroll', onScroll)
+    }
+  }, [rowRef, reduceMotion])
+}
 
 const coverSrc = `${import.meta.env.BASE_URL}hero-v5.jpg`
 const endPageSrc = `${import.meta.env.BASE_URL}end-page-living-room-callouts-v2.jpg`
@@ -107,6 +210,10 @@ const HowToClip = memo(function HowToClip() {
   const hoveringRef = useRef(false)
   const loopRef = useRef(false)
   const wrappingRef = useRef(false)
+  const introPlayedRef = useRef(false)
+  const hoverUnlockedRef = useRef(false)
+  const introApiRef = useRef<HowToIntroPlayer | null>(null)
+  const introUnlockTimer = useRef(0)
 
   const paint = (video: HTMLVideoElement) => {
     const hold = holdRef.current
@@ -129,6 +236,7 @@ const HowToClip = memo(function HowToClip() {
     hoveringRef.current = false
     loopRef.current = false
     wrappingRef.current = false
+    if (introPlayedRef.current) hoverUnlockedRef.current = true
     posterRef.current?.classList.add('on')
     const video = videoRef.current
     if (!video) return
@@ -231,6 +339,7 @@ const HowToClip = memo(function HowToClip() {
   const recentTouch = () => performance.now() - touchAtRef.current < 800
 
   const beginHowHover = (pointerType?: string) => {
+    if (!hoverUnlockedRef.current) return
     if (pointerType === 'touch') return
     if (pointerType && pointerType !== 'mouse' && pointerType !== 'pen') return
     if (recentTouch()) return
@@ -240,6 +349,7 @@ const HowToClip = memo(function HowToClip() {
   }
 
   const endHowHover = (pointerType?: string) => {
+    if (!hoverUnlockedRef.current) return
     if (pointerType === 'touch') return
     if (pointerType && pointerType !== 'mouse' && pointerType !== 'pen') return
     if (recentTouch()) return
@@ -247,8 +357,34 @@ const HowToClip = memo(function HowToClip() {
     showHowStill()
   }
 
+  const unlockHover = () => {
+    introPlayedRef.current = true
+    hoverUnlockedRef.current = true
+  }
+
+  const playIntroOnce = () => {
+    if (introPlayedRef.current) return
+    introPlayedRef.current = true
+    playHow(false)
+    window.clearTimeout(introUnlockTimer.current)
+    introUnlockTimer.current = window.setTimeout(() => {
+      hoverUnlockedRef.current = true
+    }, 10000)
+  }
+
+  introApiRef.current = { playIntroOnce, unlockHover }
+
   useEffect(() => {
     showHowStill()
+    return () => window.clearTimeout(introUnlockTimer.current)
+  }, [])
+
+  useEffect(() => {
+    const api: HowToIntroPlayer = {
+      playIntroOnce: () => introApiRef.current?.playIntroOnce(),
+      unlockHover: () => introApiRef.current?.unlockHover(),
+    }
+    return registerHowToIntroPlayer(api)
   }, [])
 
   return (
@@ -265,10 +401,12 @@ const HowToClip = memo(function HowToClip() {
       onPointerEnter={(event) => beginHowHover(event.pointerType)}
       onPointerLeave={(event) => endHowHover(event.pointerType)}
       onClick={() => {
+        if (!hoverUnlockedRef.current) return
         if (pointerRef.current !== 'touch') return
         playHow(false)
       }}
       onKeyDown={(event) => {
+        if (!hoverUnlockedRef.current) return
         if (event.key !== 'Enter' && event.key !== ' ') return
         event.preventDefault()
         playHow(false)
@@ -324,6 +462,11 @@ const HowToLeftClip = memo(function HowToLeftClip() {
   const loopRef = useRef(false)
   const wrappingRef = useRef(false)
 
+  const introPlayedRef = useRef(false)
+  const hoverUnlockedRef = useRef(false)
+  const introApiRef = useRef<HowToIntroPlayer | null>(null)
+  const introUnlockTimer = useRef(0)
+
   const lastFrameTime = (video: HTMLVideoElement) =>
     Number.isFinite(video.duration) ? Math.max(0, video.duration - 1 / 30) : 0
 
@@ -348,6 +491,7 @@ const HowToLeftClip = memo(function HowToLeftClip() {
     hoveringRef.current = false
     loopRef.current = false
     wrappingRef.current = false
+    if (introPlayedRef.current) hoverUnlockedRef.current = true
     posterRef.current?.classList.add('on')
     const video = videoRef.current
     if (!video) return
@@ -451,6 +595,7 @@ const HowToLeftClip = memo(function HowToLeftClip() {
   const recentTouch = () => performance.now() - touchAtRef.current < 800
 
   const beginHover = (pointerType?: string) => {
+    if (!hoverUnlockedRef.current) return
     if (pointerType === 'touch') return
     if (pointerType && pointerType !== 'mouse' && pointerType !== 'pen') return
     if (recentTouch()) return
@@ -460,6 +605,7 @@ const HowToLeftClip = memo(function HowToLeftClip() {
   }
 
   const endHover = (pointerType?: string) => {
+    if (!hoverUnlockedRef.current) return
     if (pointerType === 'touch') return
     if (pointerType && pointerType !== 'mouse' && pointerType !== 'pen') return
     if (recentTouch()) return
@@ -467,8 +613,34 @@ const HowToLeftClip = memo(function HowToLeftClip() {
     showLastFrame()
   }
 
+  const unlockHover = () => {
+    introPlayedRef.current = true
+    hoverUnlockedRef.current = true
+  }
+
+  const playIntroOnce = () => {
+    if (introPlayedRef.current) return
+    introPlayedRef.current = true
+    playHow(false)
+    window.clearTimeout(introUnlockTimer.current)
+    introUnlockTimer.current = window.setTimeout(() => {
+      hoverUnlockedRef.current = true
+    }, 10000)
+  }
+
+  introApiRef.current = { playIntroOnce, unlockHover }
+
   useEffect(() => {
     showLastFrame()
+    return () => window.clearTimeout(introUnlockTimer.current)
+  }, [])
+
+  useEffect(() => {
+    const api: HowToIntroPlayer = {
+      playIntroOnce: () => introApiRef.current?.playIntroOnce(),
+      unlockHover: () => introApiRef.current?.unlockHover(),
+    }
+    return registerHowToIntroPlayer(api)
   }, [])
 
   return (
@@ -485,10 +657,12 @@ const HowToLeftClip = memo(function HowToLeftClip() {
       onPointerEnter={(event) => beginHover(event.pointerType)}
       onPointerLeave={(event) => endHover(event.pointerType)}
       onClick={() => {
+        if (!hoverUnlockedRef.current) return
         if (pointerRef.current !== 'touch') return
         playHow(false)
       }}
       onKeyDown={(event) => {
+        if (!hoverUnlockedRef.current) return
         if (event.key !== 'Enter' && event.key !== ' ') return
         event.preventDefault()
         playHow(false)
@@ -541,6 +715,8 @@ export function Home() {
   const page2Ref = useRef<HTMLElement>(null)
   const videoRef = useRef<HTMLVideoElement>(null)
   const lightsRef = useRef<HTMLImageElement>(null)
+  const cardsRef = useRef<HTMLElement>(null)
+  useHowToCenterIntro(cardsRef, reduceMotion)
   useEffect(() => {
     const section = page2Ref.current
     const video = videoRef.current
@@ -879,7 +1055,7 @@ export function Home() {
         </motion.div>
       </section>
 
-      <section className="cards" id="cards" aria-label="Details">
+      <section ref={cardsRef} className="cards" id="cards" aria-label="Details">
         <HowToLeftClip />
         <HowToClip />
         <article className="card how-locked" aria-label="more details coming soon">
