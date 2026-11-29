@@ -643,7 +643,7 @@ a { color: inherit; text-decoration: none; }
   aspect-ratio: 16 / 9;
   min-height: 0;
 }
-#cards .card.how-locked { aspect-ratio: 3 / 2; }
+#cards .card.how-locked { aspect-ratio: 8 / 5; }
 .card img {
   width: 100%;
   height: 100%;
