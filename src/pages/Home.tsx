@@ -11,8 +11,8 @@ const assembleSrc = `${import.meta.env.BASE_URL}page2-assemble.mp4`
 const assemblePoster = `${import.meta.env.BASE_URL}page2-assemble-poster.jpg`
 const assembleEnd = `${import.meta.env.BASE_URL}page2-assemble-end.jpg`
 const lightsSrc = `${import.meta.env.BASE_URL}page2-lights-on.jpg`
-const howClipSrc = `${import.meta.env.BASE_URL}how-to-use-nomo-hover-v9.mp4`
-const howPosterSrc = `${import.meta.env.BASE_URL}how-to-use-nomo-hover-v9-poster.jpg`
+const howClipSrc = `${import.meta.env.BASE_URL}how-to-use-nomo-hover-v10.mp4`
+const howPosterSrc = `${import.meta.env.BASE_URL}how-to-use-nomo-hover-v10-poster.jpg`
 const howLeftSrc = `${import.meta.env.BASE_URL}how-to-use-nomo-left.mp4`
 const howLeftPosterSrc = `${import.meta.env.BASE_URL}how-to-use-nomo-left-poster.jpg`
 const howRightSrc = `${import.meta.env.BASE_URL}how-to-use-nomo-right-v1.jpg`
@@ -21,50 +21,82 @@ let howSample: HTMLCanvasElement | null = null
 
 function howFrameIsBad(video: HTMLVideoElement) {
   if (video.readyState < 2 || video.seeking) return true
+  // Full visible 4:3 frame (1440x1080). Do not center-crop; v9's 322x208
+  // top-left gray tile sat mostly outside the old 75% window.
+  const SW = 160
+  const SH = 120
   if (!howSample) {
     howSample = document.createElement('canvas')
-    howSample.width = 80
-    howSample.height = 60
+    howSample.width = SW
+    howSample.height = SH
   }
   const ctx = howSample.getContext('2d', { willReadFrequently: true })
   if (!ctx) return false
-  const srcW = video.videoWidth || 1920
+  const srcW = video.videoWidth || 1440
   const srcH = video.videoHeight || 1080
-  const cropW = Math.round(srcW * 0.75)
-  const cropX = Math.round((srcW - cropW) / 2)
-  ctx.drawImage(video, cropX, 0, cropW, srcH, 0, 0, 80, 60)
-  const { data } = ctx.getImageData(0, 0, 80, 60)
+  ctx.drawImage(video, 0, 0, srcW, srcH, 0, 0, SW, SH)
+  const { data } = ctx.getImageData(0, 0, SW, SH)
   const luma = (x: number, y: number) => {
-    const i = (y * 80 + x) * 4
+    const i = (y * SW + x) * 4
     return (data[i] + data[i + 1] + data[i + 2]) / 3
   }
+  const chroma = (x: number, y: number) => {
+    const i = (y * SW + x) * 4
+    return Math.abs(data[i] - data[i + 1]) + Math.abs(data[i + 1] - data[i + 2])
+  }
   let sum = 0
-  for (let y = 0; y < 60; y++) for (let x = 0; x < 80; x++) sum += luma(x, y)
-  if (sum / (80 * 60) < 160) return true
-  const flatGray = (x0: number, y0: number) => {
+  for (let y = 0; y < SH; y++) for (let x = 0; x < SW; x++) sum += luma(x, y)
+  if (sum / (SW * SH) < 160) return true
+  const region = (x0: number, y0: number, tw: number, th: number) => {
     let s = 0
     let s2 = 0
-    const n = 16 * 12
-    for (let y = y0; y < y0 + 12; y++) {
-      for (let x = x0; x < x0 + 16; x++) {
+    let c = 0
+    let dark = 0
+    const n = tw * th
+    for (let y = y0; y < y0 + th; y++) {
+      for (let x = x0; x < x0 + tw; x++) {
         const v = luma(x, y)
         s += v
         s2 += v * v
+        c += chroma(x, y)
+        if (v < 40) dark++
       }
     }
     const mean = s / n
-    const variance = s2 / n - mean * mean
-    return variance < 20 && mean > 140 && mean < 210
+    return { mean, variance: s2 / n - mean * mean, chroma: c / n, dark }
   }
-  for (let y = 0; y <= 48; y += 12) {
-    for (let x = 0; x <= 64; x += 16) {
-      if (flatGray(x, y)) return true
+  // 16x12 (~144x108 source) and 8x8 (~72x72): black regions, or a flat
+  // nearly-achromatic mid-gray decoder tile. Robot beige sits in the same
+  // luma band (~140-210) but chroma is ~26; the baked #B5B5B4 tile is ~1-3.
+  const badLarge = (x0: number, y0: number, tw: number, th: number) => {
+    const tile = region(x0, y0, tw, th)
+    if (tile.mean < 80) return true
+    return tile.variance < 20 && tile.mean > 140 && tile.mean < 210 && tile.chroma < 10
+  }
+  for (let y = 0; y <= SH - 12; y += 8) {
+    for (let x = 0; x <= SW - 16; x += 8) {
+      if (badLarge(x, y, 16, 12)) return true
+    }
+  }
+  for (let y = 0; y <= SH - 8; y += 4) {
+    for (let x = 0; x <= SW - 8; x += 4) {
+      if (badLarge(x, y, 8, 8)) return true
+    }
+  }
+  // 4x4 (~36x36 source) catches smaller black/near-black decoder tiles.
+  // Real frames of this clip stay above mean 80 and have no luma<40 samples.
+  for (let y = 0; y <= SH - 4; y += 2) {
+    for (let x = 0; x <= SW - 4; x += 2) {
+      const tile = region(x, y, 4, 4)
+      if (tile.mean < 70 || tile.dark >= 4) return true
     }
   }
   return false
 }
 
-// The video element stays invisible. Playback is copied onto the canvas, and a flat gray tile (baked into one source frame) is left out so the previous frame stays up.
+// The video element stays invisible. Playback is copied onto the canvas.
+// A flat gray or black decoder tile is left out so the last good canvas frame
+// stays up, and the poster stays on until paint() has succeeded once.
 const HowToClip = memo(function HowToClip() {
   const videoRef = useRef<HTMLVideoElement>(null)
   const posterRef = useRef<HTMLImageElement>(null)
