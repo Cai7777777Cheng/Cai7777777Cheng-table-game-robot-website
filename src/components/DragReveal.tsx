@@ -101,7 +101,13 @@ export function DragReveal({ src, alt, coverSrc }: DragRevealProps) {
         onPointerCancel={endDrag}
         onKeyDown={onKeyDown}
       >
-        <span className="reveal-chevron" aria-hidden="true" />
+        <svg
+          className="reveal-arrow"
+          viewBox="0 0 17 8"
+          aria-hidden="true"
+        >
+          <path d="M0 4 L5 0 V3 H12 V0 L17 4 L12 8 V5 H5 V8 Z" />
+        </svg>
       </button>
     </div>
   )
