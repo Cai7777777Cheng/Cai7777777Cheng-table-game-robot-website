@@ -119,6 +119,7 @@ const howPosterSrc = `${import.meta.env.BASE_URL}how-to-use-nomo-hover-v10-poste
 const howLeftSrc = `${import.meta.env.BASE_URL}how-to-use-nomo-left.mp4`
 const howLeftPosterSrc = `${import.meta.env.BASE_URL}how-to-use-nomo-left-poster.jpg`
 const howRightSrc = `${import.meta.env.BASE_URL}how-to-use-nomo-right-v1.jpg`
+const lowerSeamSrc = `${import.meta.env.BASE_URL}nomo-lower-fabric-seam-v1.png`
 
 let howSample: HTMLCanvasElement | null = null
 
@@ -1085,6 +1086,17 @@ export function Home() {
           </svg>
           <span className="how-locked-caption">more details coming soon</span>
         </article>
+      </section>
+
+      <section className="lower-seam" aria-label="Nomo lower body">
+        <div className="lower-seam-frame">
+          <img
+            src={lowerSeamSrc}
+            alt="Nomo’s lower body"
+            width={5248}
+            height={2952}
+          />
+        </div>
       </section>
 
       <ScreenBreakdown id="ux" />
