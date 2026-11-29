@@ -103,8 +103,9 @@ const howPosterSrc = `${import.meta.env.BASE_URL}how-to-use-nomo-hover-v10-poste
 const howLeftSrc = `${import.meta.env.BASE_URL}how-to-use-nomo-left.mp4`
 const howLeftPosterSrc = `${import.meta.env.BASE_URL}how-to-use-nomo-left-poster.jpg`
 const howRightSrc = `${import.meta.env.BASE_URL}how-to-use-nomo-right-v1.jpg`
-const lowerSeamSrc = `${import.meta.env.BASE_URL}nomo-lower-fabric-seam-v3.png`
-const torsoSeamSrc = `${import.meta.env.BASE_URL}nomo-torso-knit-seam-v2.png`
+// Seam stills: bump the filename here when a new PNG ships (v4 / torso v3).
+const lowerSeamSrc = `${import.meta.env.BASE_URL}nomo-lower-fabric-seam-v4.png`
+const torsoSeamSrc = `${import.meta.env.BASE_URL}nomo-torso-knit-seam-v3.png`
 const hapticNextSrc = `${import.meta.env.BASE_URL}haptic-link-next-v1.jpg`
 
 let howSample: HTMLCanvasElement | null = null
@@ -1050,7 +1051,23 @@ export function Home() {
             width={5248}
             height={2952}
           />
+          <motion.svg
+            className="seam-callout"
+            viewBox="0 0 5248 2952"
+            preserveAspectRatio="xMidYMid meet"
+            aria-hidden="true"
+            {...rise()}
+          >
+            <g fill="none" stroke="#FF0000" strokeWidth="7.5" strokeLinecap="round" strokeLinejoin="round">
+              <path d="M 1119.8 766.4 A 52 52 0 1 0 1123.6 839.8" />
+              <path d="M 1117.8 863.1 L 1123.6 839.8 L 1101.1 848.0" />
+              <path d="M 1161.6 762.9 A 48 48 0 1 1 1186.3 855.3" />
+              <path d="M 1175.8 833.7 L 1186.3 855.3 L 1198.3 834.5" />
+              <path d="M 1063.5 984.8 L 2140 984.8 L 2248.3 1237.4" />
+            </g>
+          </motion.svg>
         </div>
+        <p className="lower-seam-caption">This structure provides two degrees of freedom, pitch and roll.</p>
       </section>
 
       <section className="lower-seam" aria-label="Nomo torso">
@@ -1061,13 +1078,106 @@ export function Home() {
             width={5248}
             height={2952}
           />
+          <motion.svg
+            className="seam-callout"
+            viewBox="0 0 5248 2952"
+            preserveAspectRatio="xMidYMid meet"
+            aria-hidden="true"
+            {...rise()}
+          >
+            <g fill="none" stroke="#FF0000" strokeWidth="7.5" strokeLinecap="round" strokeLinejoin="round">
+              <line x1="3197" y1="2316" x2="3610" y2="2316" />
+              <rect x="3550" y="2130" width="58" height="80" rx="29" />
+              <path d="M 3538 2168 L 3538 2242 A 41 20 0 0 0 3620 2242 L 3620 2168" />
+              <line x1="3579" y1="2262" x2="3579" y2="2316" />
+            </g>
+          </motion.svg>
         </div>
+        <p className="lower-seam-caption">Nomo’s built-in microphone collects players’ voices and judges changes in mood and atmosphere from the conversation and the volume.</p>
       </section>
 
       <ScreenBreakdown id="ux" />
 
       <section className="next-work" aria-label="Next">
-        <p className="next-work-title">Next</p>
+        <p className="next-work-title">
+          <svg
+            viewBox="-11.230 18.282 722.790 258.558"
+            aria-hidden="true"
+            focusable="false"
+          >
+            <title>Next</title>
+            <circle cx="0.000" cy="29.512" r="11.230" />
+            <circle cx="175.083" cy="29.512" r="11.230" />
+            <circle cx="0.000" cy="59.025" r="11.230" />
+            <circle cx="175.083" cy="59.025" r="11.230" />
+            <circle cx="0.000" cy="88.537" r="11.230" />
+            <circle cx="29.180" cy="88.537" r="11.230" />
+            <circle cx="175.083" cy="88.537" r="11.230" />
+            <circle cx="0.000" cy="118.049" r="11.230" />
+            <circle cx="58.361" cy="118.049" r="11.230" />
+            <circle cx="175.083" cy="118.049" r="11.230" />
+            <circle cx="0.000" cy="147.562" r="11.230" />
+            <circle cx="87.541" cy="147.562" r="11.230" />
+            <circle cx="175.083" cy="147.562" r="11.230" />
+            <circle cx="0.000" cy="177.074" r="11.230" />
+            <circle cx="116.722" cy="177.074" r="11.230" />
+            <circle cx="175.083" cy="177.074" r="11.230" />
+            <circle cx="0.000" cy="206.586" r="11.230" />
+            <circle cx="145.902" cy="206.586" r="11.230" />
+            <circle cx="175.083" cy="206.586" r="11.230" />
+            <circle cx="0.000" cy="236.098" r="11.230" />
+            <circle cx="175.083" cy="236.098" r="11.230" />
+            <circle cx="0.000" cy="265.611" r="11.230" />
+            <circle cx="175.083" cy="265.611" r="11.230" />
+            <circle cx="262.624" cy="88.537" r="11.230" />
+            <circle cx="291.804" cy="88.537" r="11.230" />
+            <circle cx="320.985" cy="88.537" r="11.230" />
+            <circle cx="350.165" cy="88.537" r="11.230" />
+            <circle cx="233.443" cy="118.049" r="11.230" />
+            <circle cx="379.345" cy="118.049" r="11.230" />
+            <circle cx="233.443" cy="147.562" r="11.230" />
+            <circle cx="262.624" cy="147.562" r="11.230" />
+            <circle cx="291.804" cy="147.562" r="11.230" />
+            <circle cx="320.985" cy="147.562" r="11.230" />
+            <circle cx="350.165" cy="147.562" r="11.230" />
+            <circle cx="379.345" cy="147.562" r="11.230" />
+            <circle cx="233.443" cy="177.074" r="11.230" />
+            <circle cx="233.443" cy="206.586" r="11.230" />
+            <circle cx="233.443" cy="236.098" r="11.230" />
+            <circle cx="379.345" cy="236.098" r="11.230" />
+            <circle cx="262.624" cy="265.611" r="11.230" />
+            <circle cx="291.804" cy="265.611" r="11.230" />
+            <circle cx="320.985" cy="265.611" r="11.230" />
+            <circle cx="350.165" cy="265.611" r="11.230" />
+            <circle cx="437.706" cy="88.537" r="11.230" />
+            <circle cx="554.428" cy="88.537" r="11.230" />
+            <circle cx="437.706" cy="118.049" r="11.230" />
+            <circle cx="554.428" cy="118.049" r="11.230" />
+            <circle cx="466.887" cy="147.562" r="11.230" />
+            <circle cx="525.248" cy="147.562" r="11.230" />
+            <circle cx="496.067" cy="177.074" r="11.230" />
+            <circle cx="466.887" cy="206.586" r="11.230" />
+            <circle cx="525.248" cy="206.586" r="11.230" />
+            <circle cx="437.706" cy="236.098" r="11.230" />
+            <circle cx="554.428" cy="236.098" r="11.230" />
+            <circle cx="437.706" cy="265.611" r="11.230" />
+            <circle cx="554.428" cy="265.611" r="11.230" />
+            <circle cx="641.969" cy="29.512" r="11.230" />
+            <circle cx="641.969" cy="59.025" r="11.230" />
+            <circle cx="612.789" cy="88.537" r="11.230" />
+            <circle cx="641.969" cy="88.537" r="11.230" />
+            <circle cx="671.150" cy="88.537" r="11.230" />
+            <circle cx="700.330" cy="88.537" r="11.230" />
+            <circle cx="641.969" cy="118.049" r="11.230" />
+            <circle cx="641.969" cy="147.562" r="11.230" />
+            <circle cx="641.969" cy="177.074" r="11.230" />
+            <circle cx="641.969" cy="206.586" r="11.230" />
+            <circle cx="641.969" cy="236.098" r="11.230" />
+            <circle cx="671.150" cy="265.611" r="11.230" />
+            <circle cx="700.330" cy="265.611" r="11.230" />
+          </svg>
+          Next
+        </p>
         <a className="next-work-link" href="https://cai7777777cheng.github.io/HapticLink-Website/">
           <div className="next-work-frame">
             <img
