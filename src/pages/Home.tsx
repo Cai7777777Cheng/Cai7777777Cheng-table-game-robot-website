@@ -1051,23 +1051,7 @@ export function Home() {
             width={5248}
             height={2952}
           />
-          <motion.svg
-            className="seam-callout"
-            viewBox="0 0 5248 2952"
-            preserveAspectRatio="xMidYMid meet"
-            aria-hidden="true"
-            {...rise()}
-          >
-            <g fill="none" stroke="#FF0000" strokeWidth="7.5" strokeLinecap="round" strokeLinejoin="round">
-              <path d="M 1119.8 766.4 A 52 52 0 1 0 1123.6 839.8" />
-              <path d="M 1117.8 863.1 L 1123.6 839.8 L 1101.1 848.0" />
-              <path d="M 1161.6 762.9 A 48 48 0 1 1 1186.3 855.3" />
-              <path d="M 1175.8 833.7 L 1186.3 855.3 L 1198.3 834.5" />
-              <path d="M 1063.5 984.8 L 2140 984.8 L 2248.3 1237.4" />
-            </g>
-          </motion.svg>
         </div>
-        <p className="lower-seam-caption">This structure provides two degrees of freedom, pitch and roll.</p>
       </section>
 
       <section className="lower-seam" aria-label="Nomo torso">
@@ -1085,11 +1069,14 @@ export function Home() {
             aria-hidden="true"
             {...rise()}
           >
-            <g fill="none" stroke="#FF0000" strokeWidth="7.5" strokeLinecap="round" strokeLinejoin="round">
-              <line x1="3197" y1="2316" x2="3610" y2="2316" />
-              <rect x="3550" y="2130" width="58" height="80" rx="29" />
-              <path d="M 3538 2168 L 3538 2242 A 41 20 0 0 0 3620 2242 L 3620 2168" />
-              <line x1="3579" y1="2262" x2="3579" y2="2316" />
+            <g fill="none" stroke="#6e6e6e" strokeWidth="5" strokeLinecap="round">
+              <line x1="3197" y1="2316" x2="3524" y2="2316" />
+            </g>
+            <g fill="none" stroke="#3a3a3a" strokeWidth="12" strokeLinecap="round" strokeLinejoin="round">
+              <rect x="3551" y="2096" width="56" height="122" rx="28" />
+              <path d="M 3534 2168 L 3534 2224 A 45 42 0 0 0 3624 2224 L 3624 2168" />
+              <line x1="3579" y1="2266" x2="3579" y2="2312" />
+              <line x1="3558" y1="2312" x2="3600" y2="2312" />
             </g>
           </motion.svg>
         </div>
