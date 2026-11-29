@@ -103,7 +103,7 @@ const howPosterSrc = `${import.meta.env.BASE_URL}how-to-use-nomo-hover-v10-poste
 const howLeftSrc = `${import.meta.env.BASE_URL}how-to-use-nomo-left.mp4`
 const howLeftPosterSrc = `${import.meta.env.BASE_URL}how-to-use-nomo-left-poster.jpg`
 const howRightSrc = `${import.meta.env.BASE_URL}how-to-use-nomo-right-v1.jpg`
-const lowerSeamSrc = `${import.meta.env.BASE_URL}nomo-lower-fabric-seam-v1.png`
+const lowerSeamSrc = `${import.meta.env.BASE_URL}nomo-lower-fabric-seam-v2.png`
 const torsoSeamSrc = `${import.meta.env.BASE_URL}nomo-torso-knit-seam-v1.png`
 
 let howSample: HTMLCanvasElement | null = null
