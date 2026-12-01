@@ -2,7 +2,7 @@ import { useRef } from 'react'
 import { motion, useReducedMotion } from 'framer-motion'
 
 const gymSrc = `${import.meta.env.BASE_URL}nomo-gym-25d.jpg`
-const photo65Src = `${import.meta.env.BASE_URL}stat-65-taft-v3.jpg`
+const photo65Src = `${import.meta.env.BASE_URL}stat-65-taft-v2.jpg`
 const photo75Src = `${import.meta.env.BASE_URL}stat-75-vending-v5.jpg`
 const photo64Src = `${import.meta.env.BASE_URL}stat-64-phone-v3.jpg`
 
@@ -83,8 +83,8 @@ export function ProjectStory() {
           <StoryPhoto
             src={photo65Src}
             alt="Two players at a card-shop table, with empty orange chairs in the foreground"
-            width={1512}
-            height={1680}
+            width={378}
+            height={420}
           />
           <div className="stat-photo-copy">
             <p className="stat-num">65%</p>
