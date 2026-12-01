@@ -2,9 +2,9 @@ import { useRef } from 'react'
 import { motion, useReducedMotion } from 'framer-motion'
 
 const gymSrc = `${import.meta.env.BASE_URL}nomo-gym-25d.jpg`
-const photo65Src = `${import.meta.env.BASE_URL}stat-65-taft-v2.jpg`
-const photo75Src = `${import.meta.env.BASE_URL}stat-75-vending.jpg`
-const photo64Src = `${import.meta.env.BASE_URL}stat-64-phone-v2.jpg`
+const photo65Src = `${import.meta.env.BASE_URL}stat-65-taft-v3.jpg`
+const photo75Src = `${import.meta.env.BASE_URL}stat-75-vending-v5.jpg`
+const photo64Src = `${import.meta.env.BASE_URL}stat-64-phone-v3.jpg`
 
 const ease = [0.22, 1, 0.36, 1] as const
 
@@ -83,8 +83,8 @@ export function ProjectStory() {
           <StoryPhoto
             src={photo65Src}
             alt="Two players at a card-shop table, with empty orange chairs in the foreground"
-            width={378}
-            height={420}
+            width={1512}
+            height={1680}
           />
           <div className="stat-photo-copy">
             <p className="stat-num">65%</p>
@@ -139,8 +139,8 @@ export function ProjectStory() {
           <StoryPhoto
             src={photo75Src}
             alt="Pokémon TCG Official Gym in Shanghai: the storefront sign, a crowded shop, and people playing at tables."
-            width={5346}
-            height={5940}
+            width={3240}
+            height={3600}
           />
           <p className="story-source">Source: Circana, March 2025</p>
           <div className="stat-photo-copy">
@@ -157,8 +157,8 @@ export function ProjectStory() {
           <StoryPhoto
             src={photo64Src}
             alt="Four friends playing UNO around a wooden table in a warm evening living room"
-            width={729}
-            height={810}
+            width={2916}
+            height={3240}
           />
           <p className="story-source">Source: Asmodee × Censuswide, July 2025</p>
           <div className="stat-photo-copy">
