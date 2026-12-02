@@ -26,6 +26,7 @@ function StoryPhoto({
       alt={alt}
       width={width}
       height={height}
+      loading="lazy"
       decoding="async"
       onError={(event) => {
         const img = event.currentTarget
@@ -74,6 +75,8 @@ export function ProjectStory() {
             alt="A 2.5D card gym: two players sit face to face at a white table, with a playmat and vertical cards between them"
             width={2560}
             height={1440}
+            loading="lazy"
+            decoding="async"
           />
         </div>
       </section>

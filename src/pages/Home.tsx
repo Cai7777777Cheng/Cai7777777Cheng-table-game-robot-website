@@ -28,6 +28,27 @@ function fireHowToIntro() {
   howToIntroPlayers.forEach((player) => player.playIntroOnce())
 }
 
+function useWarmVideoWhenNear(
+  videoRef: { current: HTMLVideoElement | null },
+  rootRef: { current: HTMLElement | null },
+) {
+  useEffect(() => {
+    const video = videoRef.current
+    const root = rootRef.current
+    if (!video || !root) return
+    const near = new IntersectionObserver(
+      (entries) => {
+        if (!entries.some((entry) => entry.isIntersecting)) return
+        near.disconnect()
+        if (video.preload !== 'auto') video.preload = 'auto'
+      },
+      { rootMargin: '150% 0px' },
+    )
+    near.observe(root)
+    return () => near.disconnect()
+  }, [videoRef, rootRef])
+}
+
 // Owns the #cards true-center detector. Both How-to clips subscribe.
 // Every true-center crossing plays once (muted, not looping), then idle.
 // Hover is not gated; it works before and after any crossing.
@@ -190,6 +211,7 @@ function howFrameIsBad(video: HTMLVideoElement) {
 // stays up, and the poster stays on until paint() has succeeded once.
 const HowToClip = memo(function HowToClip() {
   const videoRef = useRef<HTMLVideoElement>(null)
+  const rootRef = useRef<HTMLElement>(null)
   const posterRef = useRef<HTMLImageElement>(null)
   const holdRef = useRef<HTMLCanvasElement>(null)
   const pointerRef = useRef('mouse')
@@ -361,8 +383,11 @@ const HowToClip = memo(function HowToClip() {
     return registerHowToIntroPlayer(api)
   }, [])
 
+  useWarmVideoWhenNear(videoRef, rootRef)
+
   return (
     <article
+      ref={rootRef}
       className="card how"
       aria-label="Nomo dispensing a card"
       tabIndex={0}
@@ -388,7 +413,7 @@ const HowToClip = memo(function HowToClip() {
         showHowStill()
       }}
     >
-      <img ref={posterRef} className="how-still on" src={howPosterSrc} alt="" />
+      <img ref={posterRef} className="how-still on" src={howPosterSrc} alt="" loading="lazy" />
       <video
         ref={videoRef}
         src={howClipSrc}
@@ -398,7 +423,7 @@ const HowToClip = memo(function HowToClip() {
         controlsList="nodownload nofullscreen noremoteplayback"
         disablePictureInPicture
         disableRemotePlayback
-        preload="auto"
+        preload="metadata"
         width={1440}
         height={1080}
         aria-hidden="true"
@@ -425,6 +450,7 @@ const HowToClip = memo(function HowToClip() {
 
 const HowToLeftClip = memo(function HowToLeftClip() {
   const videoRef = useRef<HTMLVideoElement>(null)
+  const rootRef = useRef<HTMLElement>(null)
   const posterRef = useRef<HTMLImageElement>(null)
   const holdRef = useRef<HTMLCanvasElement>(null)
   const pointerRef = useRef('mouse')
@@ -601,8 +627,11 @@ const HowToLeftClip = memo(function HowToLeftClip() {
     return registerHowToIntroPlayer(api)
   }, [])
 
+  useWarmVideoWhenNear(videoRef, rootRef)
+
   return (
     <article
+      ref={rootRef}
       className="card how how-left"
       aria-label="Nomo opening a drawer of cards"
       tabIndex={0}
@@ -628,7 +657,7 @@ const HowToLeftClip = memo(function HowToLeftClip() {
         showLastFrame()
       }}
     >
-      <img ref={posterRef} className="how-still on" src={howLeftPosterSrc} alt="" />
+      <img ref={posterRef} className="how-still on" src={howLeftPosterSrc} alt="" loading="lazy" />
       <video
         ref={videoRef}
         src={howLeftSrc}
@@ -638,7 +667,7 @@ const HowToLeftClip = memo(function HowToLeftClip() {
         controlsList="nodownload nofullscreen noremoteplayback"
         disablePictureInPicture
         disableRemotePlayback
-        preload="auto"
+        preload="metadata"
         width={1920}
         height={1080}
         aria-hidden="true"
@@ -849,7 +878,6 @@ export function Home() {
       warmed = true
       if (video.preload !== 'auto') {
         video.preload = 'auto'
-        video.load()
       }
       onScroll()
     }
@@ -890,7 +918,7 @@ export function Home() {
         near.disconnect()
         warm()
       },
-      { rootMargin: '200% 0px' },
+      { rootMargin: '400% 0px' },
     )
     near.observe(section)
 
@@ -982,14 +1010,18 @@ export function Home() {
             alt=""
             width={3840}
             height={2160}
-            loading="lazy"
+            fetchPriority="low"
             decoding="async"
             aria-hidden="true"
           />
           <div className="page2-copy">
             <h2>MEET NOMO</h2>
             <p>
-              Nomo feels the table’s atmosphere and each player’s mood in real time by microphone and camera, then answers with motion, light, and sound.
+              Nomo feels the table’s atmosphere and each player’s mood
+              <br />
+              in real time by microphone and camera,
+              <br />
+              then answers with motion, light, and sound.
             </p>
           </div>
         </div>
@@ -1021,6 +1053,8 @@ export function Home() {
             alt="A blurred photo of Nomo at a table with people playing cards"
             width={2400}
             height={1350}
+            loading="lazy"
+            decoding="async"
           />
           <img
             className="how-locked-blur"
@@ -1028,6 +1062,8 @@ export function Home() {
             alt=""
             width={2400}
             height={1350}
+            loading="lazy"
+            decoding="async"
             aria-hidden="true"
           />
           <div className="how-locked-frost" aria-hidden="true" />
@@ -1050,6 +1086,8 @@ export function Home() {
             alt="Nomo’s lower body"
             width={5248}
             height={2952}
+            loading="lazy"
+            decoding="async"
           />
         </div>
       </section>
@@ -1061,6 +1099,8 @@ export function Home() {
             alt="Nomo’s torso"
             width={5248}
             height={2952}
+            loading="lazy"
+            decoding="async"
           />
           <motion.svg
             className="seam-callout"
@@ -1172,6 +1212,8 @@ export function Home() {
               alt="HapticLink"
               width={10132}
               height={7143}
+              loading="lazy"
+              decoding="async"
             />
           </div>
         </a>
