@@ -1,4 +1,5 @@
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef, useState } from 'react'
+import { DeferredImg } from '../useNear.tsx'
 
 const diagramSrc = `${import.meta.env.BASE_URL}ux-breakdown-v2.jpg`
 const demoVideoSrc = `${import.meta.env.BASE_URL}wraparound-screen-content-generation-faststart.mp4`
@@ -8,33 +9,31 @@ const demoUrl = 'https://cai7777777cheng.github.io/Table-robot-function/'
 export function ScreenBreakdown({ id }: { id?: string }) {
   const sectionRef = useRef<HTMLElement>(null)
   const videoRef = useRef<HTMLVideoElement>(null)
+  const [demoReady, setDemoReady] = useState(false)
 
   useEffect(() => {
-    const video = videoRef.current
     const root = sectionRef.current
-    if (!video || !root) return
+    if (!root || demoReady) return
     const near = new IntersectionObserver(
       (entries) => {
         if (!entries.some((entry) => entry.isIntersecting)) return
         near.disconnect()
-        if (video.preload === 'none') video.preload = 'metadata'
+        setDemoReady(true)
       },
-      { rootMargin: '200% 0px' },
+      { rootMargin: '40% 0px' },
     )
     near.observe(root)
     return () => near.disconnect()
-  }, [])
+  }, [demoReady])
 
   return (
     <section ref={sectionRef} className="ux-block" id={id} aria-label="Screen content breakdown">
       <div className="ux-frame">
-        <img
+        <DeferredImg
           src={diagramSrc}
           alt="Exploded view of the screen: status bar, state filters, skill filters, effects, character, and environment"
           width={2400}
           height={1216}
-          loading="lazy"
-          decoding="async"
           fetchPriority="low"
         />
       </div>
@@ -43,11 +42,11 @@ export function ScreenBreakdown({ id }: { id?: string }) {
         <video
           ref={videoRef}
           className="ux-demo"
-          src={demoVideoSrc}
-          poster={demoPosterSrc}
+          src={demoReady ? demoVideoSrc : undefined}
+          poster={demoReady ? demoPosterSrc : undefined}
           controls
           playsInline
-          preload="none"
+          preload={demoReady ? 'metadata' : 'none'}
           width={1920}
           height={1080}
         />

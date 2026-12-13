@@ -1,5 +1,6 @@
 import { useRef } from 'react'
 import { motion, useReducedMotion } from 'framer-motion'
+import { DeferredImg } from '../useNear.tsx'
 
 const gymSrc = `${import.meta.env.BASE_URL}nomo-gym-25d.jpg`
 const photo65Src = `${import.meta.env.BASE_URL}stat-65-bastard-v1.jpg`
@@ -21,13 +22,11 @@ function StoryPhoto({
 }) {
   const tries = useRef(0)
   return (
-    <img
+    <DeferredImg
       src={src}
       alt={alt}
       width={width}
       height={height}
-      loading="lazy"
-      decoding="async"
       onError={(event) => {
         const img = event.currentTarget
         if (tries.current >= 2) return
@@ -70,13 +69,11 @@ export function ProjectStory() {
 
       <section className="gym-scene" aria-label="Card gym">
         <div className="gym-frame">
-          <img
+          <DeferredImg
             src={gymSrc}
             alt="A 2.5D card gym: two players sit face to face at a white table, with a playmat and vertical cards between them"
             width={2560}
             height={1440}
-            loading="lazy"
-            decoding="async"
           />
         </div>
       </section>

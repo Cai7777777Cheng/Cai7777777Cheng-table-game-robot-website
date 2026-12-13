@@ -1,4 +1,5 @@
 import { useRef, useState, type KeyboardEvent, type PointerEvent } from 'react'
+import { useNearElement } from '../useNear.tsx'
 
 type DragRevealProps = {
   src: string
@@ -12,6 +13,7 @@ export function DragReveal({ src, alt, coverSrc }: DragRevealProps) {
   const grabOffsetRef = useRef(0)
   const draggingRef = useRef(false)
   const [value, setValue] = useState(22.1)
+  const photosReady = useNearElement(frameRef, '240px 0px')
 
   const commit = (next: number) => {
     const clamped = Math.min(100, Math.max(0, next))
@@ -72,14 +74,14 @@ export function DragReveal({ src, alt, coverSrc }: DragRevealProps) {
 
   return (
     <div className="reveal" ref={frameRef}>
-      <img className="reveal-photo" src={src} alt={alt} width={4476} height={2315} loading="lazy" decoding="async" />
+      <img className="reveal-photo" src={photosReady ? src : undefined} alt={alt} width={4476} height={2315} decoding="async" />
       <div
         className="reveal-cover"
         style={{ clipPath: `inset(0 ${100 - value}% 0 0)` }}
         aria-hidden="true"
       >
         {coverSrc ? (
-          <img className="reveal-photo" src={coverSrc} alt="" width={4476} height={2315} loading="lazy" decoding="async" />
+          <img className="reveal-photo" src={photosReady ? coverSrc : undefined} alt="" width={4476} height={2315} decoding="async" />
         ) : (
           <div className="reveal-placeholder" />
         )}
