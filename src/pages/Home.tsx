@@ -715,7 +715,6 @@ export function Home() {
     let cancelled = false
     let seeking = false
     let warmed = false
-    let lastAssigned = -1
     let force = false
 
     const clearWatch = () => {
@@ -729,21 +728,48 @@ export function Home() {
     // stays frozen until a later scroll happens to stick.
     const armWatch = () => {
       if (watch || cancelled) return
+      const playheadAtStart = video.currentTime
       watch = window.setTimeout(() => {
         watch = 0
         if (cancelled) return
         const next = targetTime()
-        const moved = next != null && Math.abs(lastAssigned - next) >= frameDuration * 0.45
-        if (moved) {
-          // The scroll moved on while the previous range request was still open.
+        if (next == null) return
+        const drift = next - video.currentTime
+        if (Math.abs(drift) < frameDuration * 0.45) {
           seeking = false
-          lastAssigned = -1
-          force = true
-          step()
           return
         }
-        if (seeking || video.seeking) armWatch()
-      }, 420)
+        const advanced = Math.abs(video.currentTime - playheadAtStart) > 0.008
+        // A hung seek, or playback that never moved, leaves the head floating
+        // above the body. Drop the latch even if the scroll target is unchanged.
+        if (!advanced || seeking || video.seeking) {
+          seeking = false
+          force = true
+          if (drift > 0) {
+            if (!video.paused) video.pause()
+            const pending = video.play()
+            if (pending && typeof pending.catch === 'function') {
+              pending.catch(() => {
+                try {
+                  seeking = true
+                  video.currentTime = next
+                } catch {
+                  seeking = false
+                }
+              })
+            }
+          } else {
+            try {
+              if (!video.paused) video.pause()
+              seeking = true
+              video.currentTime = next
+            } catch {
+              seeking = false
+            }
+          }
+        }
+        armWatch()
+      }, 480)
     }
 
     const scrubMetrics = () => {
@@ -772,14 +798,6 @@ export function Home() {
       return index * frameDuration
     }
 
-    const holds = (time: number) => {
-      const ranges = video.buffered
-      for (let i = 0; i < ranges.length; i++) {
-        if (time >= ranges.start(i) - 0.04 && time <= ranges.end(i) + 0.04) return true
-      }
-      return false
-    }
-
     const step = () => {
       if (cancelled) return
       const next = targetTime()
@@ -788,17 +806,23 @@ export function Home() {
         return
       }
       const drift = next - video.currentTime
-      if (Math.abs(drift) < frameDuration * 0.45) {
+      if (Math.abs(drift) < frameDuration * 0.45 || (video.ended && drift < frameDuration && drift > -frameDuration * 2)) {
         seeking = false
+        force = false
         if (!video.paused) video.pause()
         clearWatch()
         applyFade()
         return
       }
-      // Scrolling forward never jumps to a far frame. If more than one frame
-      // is still ahead, or that frame is not buffered, play through the gap.
-      if (drift > frameDuration * 1.05 || (drift > 0 && !holds(next))) {
-        if (video.paused) {
+      // Scrolling forward plays through. Seeking each B-frame aborts the
+      // range request and freezes the assembly on a half-built frame.
+      if (drift > 0) {
+        if ((seeking || video.seeking) && !force) {
+          armWatch()
+          return
+        }
+        force = false
+        if (video.paused || video.ended) {
           video.playbackRate = 1
           const pending = video.play()
           if (pending && typeof pending.catch === 'function') pending.catch(() => armWatch())
@@ -816,7 +840,6 @@ export function Home() {
       }
       force = false
       seeking = true
-      lastAssigned = next
       try {
         video.currentTime = next
         armWatch()
@@ -1089,6 +1112,7 @@ export function Home() {
             height={5229}
             loading="lazy"
             decoding="async"
+            fetchPriority="low"
           />
           <motion.svg
             className="seam-callout"
@@ -1126,6 +1150,7 @@ export function Home() {
             height={2952}
             loading="lazy"
             decoding="async"
+            fetchPriority="low"
           />
         </div>
       </section>
@@ -1139,6 +1164,7 @@ export function Home() {
             height={2952}
             loading="lazy"
             decoding="async"
+            fetchPriority="low"
           />
           <motion.svg
             className="seam-callout"
@@ -1252,6 +1278,7 @@ export function Home() {
               height={7143}
               loading="lazy"
               decoding="async"
+              fetchPriority="low"
             />
           </div>
         </a>
