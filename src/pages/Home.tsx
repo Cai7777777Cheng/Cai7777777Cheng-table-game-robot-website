@@ -124,10 +124,10 @@ const howPosterSrc = `${import.meta.env.BASE_URL}how-to-use-nomo-hover-v10-poste
 const howLeftSrc = `${import.meta.env.BASE_URL}how-to-use-nomo-left.mp4`
 const howLeftPosterSrc = `${import.meta.env.BASE_URL}how-to-use-nomo-left-poster.jpg`
 const howRightSrc = `${import.meta.env.BASE_URL}how-to-use-nomo-right-v1.jpg`
-// Seam stills: bump the filename here when a new PNG ships (v4 / torso v3).
-const lowerSeamSrc = `${import.meta.env.BASE_URL}nomo-lower-fabric-seam-v4.png`
-const torsoSeamSrc = `${import.meta.env.BASE_URL}nomo-torso-knit-seam-v3.png`
-const speakerDetailSrc = `${import.meta.env.BASE_URL}nomo-speaker-detail-v1.png`
+// Seam stills: bump the filename here when a new still ships (v4 / torso v3).
+const lowerSeamSrc = `${import.meta.env.BASE_URL}nomo-lower-fabric-seam-v4.webp`
+const torsoSeamSrc = `${import.meta.env.BASE_URL}nomo-torso-knit-seam-v3.webp`
+const speakerDetailSrc = `${import.meta.env.BASE_URL}nomo-speaker-detail-v1.webp`
 const hapticNextSrc = `${import.meta.env.BASE_URL}haptic-link-next-v1.jpg`
 
 let howSample: HTMLCanvasElement | null = null
