@@ -1158,7 +1158,7 @@ export function Home() {
             </g>
           </motion.svg>
         </div>
-        <p className="lower-seam-caption">Nomo’s built-in microphone collects players’ voices and judges changes in mood and atmosphere from the conversation and the volume.</p>
+        <p className="lower-seam-caption">Built-in microphone collects players’ voices, judges changes in mood and atmosphere from conversation & the volume</p>
       </section>
 
       <ScreenBreakdown id="ux" />
