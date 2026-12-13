@@ -1097,17 +1097,24 @@ export function Home() {
             aria-hidden="true"
             {...rise()}
           >
-            <g fill="none" stroke="#6e6e6e" strokeWidth="10" strokeLinecap="round" strokeLinejoin="round">
-              <polyline points="6300,2340 7480,2340 7480,3000" />
+            <g fill="none" stroke="#6e6e6e" strokeWidth="8.5" strokeLinecap="round">
+              <line x1="6198" y1="2524" x2="6198" y2="3408" />
             </g>
-            <g fill="none" stroke="#3a3a3a" strokeWidth="22" strokeLinecap="round" strokeLinejoin="round">
-              <path d="M 7356 3121 L 7465 3121 L 7604 3012 L 7604 3353 L 7465 3245 L 7356 3245 Z" />
-              <path d="M 7664 3121 A 43 65 0 0 1 7664 3244" />
-              <path d="M 7711 3093 A 65 96 0 0 1 7711 3272" />
+            <g
+              transform="translate(5872.4 3439.5) scale(1.48)"
+              fill="none"
+              stroke="#3a3a3a"
+              strokeWidth="13.72"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            >
+              <path d="M 111.6 92.0 L 141.9 92.0 A 22.0 22.0 0 0 0 153.2 88.9 L 209.7 55.2 A 28.0 28.0 0 0 1 252.0 79.3 L 252.0 220.7 A 28.0 28.0 0 0 1 209.7 244.8 L 153.2 211.1 A 22.0 22.0 0 0 0 141.9 208.0 L 111.6 208.0 A 34.0 34.0 0 0 1 78.0 174.4 L 78.0 125.6 A 34.0 34.0 0 0 1 111.6 92.0 Z" />
+              <path d="M 292 112 C 318 138, 318 182, 292 208" />
+              <path d="M 322 82 C 364 126, 364 194, 322 238" />
             </g>
           </motion.svg>
         </div>
-        <p className="lower-seam-caption">nomo四面屏多媒体扬声器</p>
+        <p className="lower-seam-caption">Nomo wraparound-screen multimedia speaker</p>
       </section>
 
       <section className="lower-seam" aria-label="Nomo lower body">
