@@ -1260,3 +1260,22 @@ a { color: inherit; text-decoration: none; }
     max-width: 34rem;
   }
 }
+
+/* page2-copy-center-v1. Delete this block to restore left-aligned MEET NOMO text. Do not edit the rules above. */
+
+@media (min-width: 861px) {
+  .page2-copy {
+    align-items: center;
+    text-align: center;
+    width: 44%;
+  }
+
+  .page2-copy h2,
+  .page2-copy p {
+    text-align: center;
+  }
+
+  .page2-copy p {
+    max-width: none;
+  }
+}
