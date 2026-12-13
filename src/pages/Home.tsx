@@ -127,6 +127,7 @@ const howRightSrc = `${import.meta.env.BASE_URL}how-to-use-nomo-right-v1.jpg`
 // Seam stills: bump the filename here when a new PNG ships (v4 / torso v3).
 const lowerSeamSrc = `${import.meta.env.BASE_URL}nomo-lower-fabric-seam-v4.png`
 const torsoSeamSrc = `${import.meta.env.BASE_URL}nomo-torso-knit-seam-v3.png`
+const speakerDetailSrc = `${import.meta.env.BASE_URL}nomo-speaker-detail-v1.png`
 const hapticNextSrc = `${import.meta.env.BASE_URL}haptic-link-next-v1.jpg`
 
 let howSample: HTMLCanvasElement | null = null
@@ -1077,6 +1078,36 @@ export function Home() {
           </svg>
           <span className="how-locked-caption">more details coming soon</span>
         </article>
+      </section>
+
+      <section className="lower-seam" aria-label="Nomo speaker">
+        <div className="lower-seam-frame" style={{ aspectRatio: '8879 / 5229' }}>
+          <img
+            src={speakerDetailSrc}
+            alt="Nomo’s neck, with two speaker grilles in the recess"
+            width={8879}
+            height={5229}
+            loading="lazy"
+            decoding="async"
+          />
+          <motion.svg
+            className="seam-callout"
+            viewBox="0 0 8879 5229"
+            preserveAspectRatio="xMidYMid meet"
+            aria-hidden="true"
+            {...rise()}
+          >
+            <g fill="none" stroke="#6e6e6e" strokeWidth="10" strokeLinecap="round" strokeLinejoin="round">
+              <polyline points="6300,2340 7480,2340 7480,3000" />
+            </g>
+            <g fill="none" stroke="#3a3a3a" strokeWidth="22" strokeLinecap="round" strokeLinejoin="round">
+              <path d="M 7356 3121 L 7465 3121 L 7604 3012 L 7604 3353 L 7465 3245 L 7356 3245 Z" />
+              <path d="M 7664 3121 A 43 65 0 0 1 7664 3244" />
+              <path d="M 7711 3093 A 65 96 0 0 1 7711 3272" />
+            </g>
+          </motion.svg>
+        </div>
+        <p className="lower-seam-caption">nomo四面屏多媒体扬声器</p>
       </section>
 
       <section className="lower-seam" aria-label="Nomo lower body">
