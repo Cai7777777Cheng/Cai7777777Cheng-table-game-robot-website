@@ -3,6 +3,7 @@ import { motion, useReducedMotion } from 'framer-motion'
 import { DragReveal } from '../components/DragReveal.tsx'
 import { ProjectStory } from '../components/ProjectStory.tsx'
 import { ScreenBreakdown } from '../components/ScreenBreakdown.tsx'
+import { DeferredImg, useNearElement } from '../useNear.tsx'
 import {
   howToCenterDelta,
   howToViewportHeight,
@@ -29,24 +30,9 @@ function fireHowToIntro() {
 }
 
 function useWarmVideoWhenNear(
-  videoRef: { current: HTMLVideoElement | null },
   rootRef: { current: HTMLElement | null },
 ) {
-  useEffect(() => {
-    const video = videoRef.current
-    const root = rootRef.current
-    if (!video || !root) return
-    const near = new IntersectionObserver(
-      (entries) => {
-        if (!entries.some((entry) => entry.isIntersecting)) return
-        near.disconnect()
-        if (video.preload !== 'auto') video.preload = 'auto'
-      },
-      { rootMargin: '150% 0px' },
-    )
-    near.observe(root)
-    return () => near.disconnect()
-  }, [videoRef, rootRef])
+  return useNearElement(rootRef, '70% 0px')
 }
 
 // Owns the #cards true-center detector. Both How-to clips subscribe.
@@ -384,7 +370,7 @@ const HowToClip = memo(function HowToClip() {
     return registerHowToIntroPlayer(api)
   }, [])
 
-  useWarmVideoWhenNear(videoRef, rootRef)
+  const clipReady = useWarmVideoWhenNear(rootRef)
 
   return (
     <article
@@ -414,17 +400,17 @@ const HowToClip = memo(function HowToClip() {
         showHowStill()
       }}
     >
-      <img ref={posterRef} className="how-still on" src={howPosterSrc} alt="" loading="lazy" />
+      <img ref={posterRef} className="how-still on" src={clipReady ? howPosterSrc : undefined} alt="" />
       <video
         ref={videoRef}
-        src={howClipSrc}
+        src={clipReady ? howClipSrc : undefined}
         muted
         playsInline
         controls={false}
         controlsList="nodownload nofullscreen noremoteplayback"
         disablePictureInPicture
         disableRemotePlayback
-        preload="metadata"
+        preload={clipReady ? 'auto' : 'none'}
         width={1440}
         height={1080}
         aria-hidden="true"
@@ -628,7 +614,7 @@ const HowToLeftClip = memo(function HowToLeftClip() {
     return registerHowToIntroPlayer(api)
   }, [])
 
-  useWarmVideoWhenNear(videoRef, rootRef)
+  const clipReady = useWarmVideoWhenNear(rootRef)
 
   return (
     <article
@@ -658,17 +644,17 @@ const HowToLeftClip = memo(function HowToLeftClip() {
         showLastFrame()
       }}
     >
-      <img ref={posterRef} className="how-still on" src={howLeftPosterSrc} alt="" loading="lazy" />
+      <img ref={posterRef} className="how-still on" src={clipReady ? howLeftPosterSrc : undefined} alt="" />
       <video
         ref={videoRef}
-        src={howLeftSrc}
+        src={clipReady ? howLeftSrc : undefined}
         muted
         playsInline
         controls={false}
         controlsList="nodownload nofullscreen noremoteplayback"
         disablePictureInPicture
         disableRemotePlayback
-        preload="metadata"
+        preload={clipReady ? 'auto' : 'none'}
         width={1920}
         height={1080}
         aria-hidden="true"
@@ -701,6 +687,7 @@ export function Home() {
   const page2Ref = useRef<HTMLElement>(null)
   const videoRef = useRef<HTMLVideoElement>(null)
   const lightsRef = useRef<HTMLImageElement>(null)
+  const assembleReady = useNearElement(page2Ref, '120% 0px')
   const cardsRef = useRef<HTMLElement>(null)
   useHowToCenterIntro(cardsRef, reduceMotion)
   useEffect(() => {
@@ -922,7 +909,7 @@ export function Home() {
     video.muted = true
     video.defaultMuted = true
     video.playsInline = true
-    video.preload = 'metadata'
+    if (!video.getAttribute('src')) video.preload = 'none'
     video.addEventListener('loadedmetadata', onScroll)
     video.addEventListener('canplay', onScroll)
     video.addEventListener('progress', onScroll)
@@ -934,15 +921,15 @@ export function Home() {
     applyFade()
     if (video.readyState >= 1) onScroll()
 
-    // Metadata only on first paint. Start the full download a couple of
-    // screens early so the scrub can reach the last frame before the fade.
+    // Do not fetch the clip on the opening screen. One viewport of lead is
+    // enough for this short file to be buffered before the scrub starts.
     const near = new IntersectionObserver(
       (entries) => {
         if (cancelled || !entries.some((entry) => entry.isIntersecting)) return
         near.disconnect()
         warm()
       },
-      { rootMargin: '400% 0px' },
+      { rootMargin: '120% 0px' },
     )
     near.observe(section)
 
@@ -1018,11 +1005,11 @@ export function Home() {
           <video
             ref={videoRef}
             className="page2-video"
-            src={assembleSrc}
-            poster={reduceMotion ? assembleEnd : assemblePoster}
+            src={assembleReady ? assembleSrc : undefined}
+            poster={assembleReady ? (reduceMotion ? assembleEnd : assemblePoster) : undefined}
             muted
             playsInline
-            preload="metadata"
+            preload={assembleReady ? 'auto' : 'none'}
             width={2560}
             height={1440}
             aria-label="Nomo assembling on the table: the body, then the neck, then the wraparound screen"
@@ -1030,7 +1017,7 @@ export function Home() {
           <img
             ref={lightsRef}
             className="page2-lights"
-            src={lightsSrc}
+            src={assembleReady ? lightsSrc : undefined}
             alt=""
             width={3840}
             height={2160}
@@ -1071,23 +1058,19 @@ export function Home() {
         <HowToLeftClip />
         <HowToClip />
         <article className="card how-locked" aria-label="more details coming soon">
-          <img
+          <DeferredImg
             className="how-locked-photo"
             src={howRightSrc}
             alt="A blurred photo of Nomo at a table with people playing cards"
             width={2400}
             height={1350}
-            loading="lazy"
-            decoding="async"
           />
-          <img
+          <DeferredImg
             className="how-locked-blur"
             src={howRightSrc}
             alt=""
             width={2400}
             height={1350}
-            loading="lazy"
-            decoding="async"
             aria-hidden="true"
           />
           <div className="how-locked-frost" aria-hidden="true" />
@@ -1105,13 +1088,11 @@ export function Home() {
 
       <section className="lower-seam" aria-label="Nomo speaker">
         <div className="lower-seam-frame" style={{ aspectRatio: '8879 / 5229' }}>
-          <img
+          <DeferredImg
             src={speakerDetailSrc}
             alt="Nomo’s neck, with two speaker grilles in the recess"
             width={8879}
             height={5229}
-            loading="lazy"
-            decoding="async"
             fetchPriority="low"
           />
           <motion.svg
@@ -1143,13 +1124,11 @@ export function Home() {
 
       <section className="lower-seam" aria-label="Nomo lower body">
         <div className="lower-seam-frame">
-          <img
+          <DeferredImg
             src={lowerSeamSrc}
             alt="Nomo’s lower body"
             width={5248}
             height={2952}
-            loading="lazy"
-            decoding="async"
             fetchPriority="low"
           />
         </div>
@@ -1157,13 +1136,11 @@ export function Home() {
 
       <section className="lower-seam" aria-label="Nomo torso">
         <div className="lower-seam-frame">
-          <img
+          <DeferredImg
             src={torsoSeamSrc}
             alt="Nomo’s torso"
             width={5248}
             height={2952}
-            loading="lazy"
-            decoding="async"
             fetchPriority="low"
           />
           <motion.svg
@@ -1271,13 +1248,11 @@ export function Home() {
         </p>
         <a className="next-work-link" href="https://cai7777777cheng.github.io/HapticLink-Website/">
           <div className="next-work-frame">
-            <img
+            <DeferredImg
               src={hapticNextSrc}
               alt="HapticLink"
               width={10132}
               height={7143}
-              loading="lazy"
-              decoding="async"
               fetchPriority="low"
             />
           </div>
