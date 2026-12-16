@@ -1150,14 +1150,16 @@ export function Home() {
             aria-hidden="true"
             {...rise()}
           >
-            <g fill="none" stroke="#6e6e6e" strokeWidth="5" strokeLinecap="round">
-              <line x1="3197" y1="2316" x2="3524" y2="2316" />
-            </g>
-            <g fill="none" stroke="#3a3a3a" strokeWidth="12" strokeLinecap="round" strokeLinejoin="round">
-              <rect x="3551" y="2096" width="56" height="122" rx="28" />
-              <path d="M 3534 2168 L 3534 2224 A 45 42 0 0 0 3624 2224 L 3624 2168" />
-              <line x1="3579" y1="2266" x2="3579" y2="2312" />
-              <line x1="3558" y1="2312" x2="3600" y2="2312" />
+            <g transform="translate(433.6 380.6)">
+              <g fill="none" stroke="#6e6e6e" strokeWidth="5" strokeLinecap="round">
+                <line x1="3197" y1="2316" x2="3524" y2="2316" />
+              </g>
+              <g fill="none" stroke="#3a3a3a" strokeWidth="12" strokeLinecap="round" strokeLinejoin="round">
+                <rect x="3551" y="2096" width="56" height="122" rx="28" />
+                <path d="M 3534 2168 L 3534 2224 A 45 42 0 0 0 3624 2224 L 3624 2168" />
+                <line x1="3579" y1="2266" x2="3579" y2="2312" />
+                <line x1="3558" y1="2312" x2="3600" y2="2312" />
+              </g>
             </g>
           </motion.svg>
         </div>
