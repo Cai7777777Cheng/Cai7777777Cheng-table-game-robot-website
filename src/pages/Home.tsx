@@ -99,8 +99,8 @@ function useHowToCenterIntro(
 }
 
 const coverSrc = `${import.meta.env.BASE_URL}hero-v5.jpg`
-const endPageSrc = `${import.meta.env.BASE_URL}end-page-living-room-callouts-v2.jpg`
-const endPageRevealSrc = `${import.meta.env.BASE_URL}end-page-living-room-reveal.jpg`
+const endPageSrc = `${import.meta.env.BASE_URL}end-page-living-room-callouts-v3.jpg`
+const endPageRevealSrc = `${import.meta.env.BASE_URL}end-page-living-room-reveal-v2.jpg`
 const assembleSrc = `${import.meta.env.BASE_URL}page2-assemble.mp4`
 const assemblePoster = `${import.meta.env.BASE_URL}page2-assemble-poster.jpg`
 const assembleEnd = `${import.meta.env.BASE_URL}page2-assemble-end.jpg`

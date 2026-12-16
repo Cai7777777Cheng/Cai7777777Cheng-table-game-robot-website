@@ -74,14 +74,14 @@ export function DragReveal({ src, alt, coverSrc }: DragRevealProps) {
 
   return (
     <div className="reveal" ref={frameRef}>
-      <img className="reveal-photo" src={photosReady ? src : undefined} alt={alt} width={4476} height={2315} decoding="async" />
+      <img className="reveal-photo" src={photosReady ? src : undefined} alt={alt} width={4087} height={2304} decoding="async" />
       <div
         className="reveal-cover"
         style={{ clipPath: `inset(0 ${100 - value}% 0 0)` }}
         aria-hidden="true"
       >
         {coverSrc ? (
-          <img className="reveal-photo" src={photosReady ? coverSrc : undefined} alt="" width={4476} height={2315} decoding="async" />
+          <img className="reveal-photo" src={photosReady ? coverSrc : undefined} alt="" width={4087} height={2304} decoding="async" />
         ) : (
           <div className="reveal-placeholder" />
         )}
