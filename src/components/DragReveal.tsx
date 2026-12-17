@@ -9,10 +9,10 @@ type DragRevealProps = {
 
 export function DragReveal({ src, alt, coverSrc }: DragRevealProps) {
   const frameRef = useRef<HTMLDivElement>(null)
-  const valueRef = useRef(22.1)
+  const valueRef = useRef(68.0)
   const grabOffsetRef = useRef(0)
   const draggingRef = useRef(false)
-  const [value, setValue] = useState(22.1)
+  const [value, setValue] = useState(68.0)
   const photosReady = useNearElement(frameRef, '240px 0px')
 
   const commit = (next: number) => {
