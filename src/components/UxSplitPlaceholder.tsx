@@ -14,8 +14,8 @@ export function UxSplitPlaceholder() {
 
   return (
     <section className="ux-split" aria-labelledby="ux-split-title">
-      <h2 id="ux-split-title">人机交互UX拆解</h2>
-      <div className="ux-split-options" role="tablist" aria-label="人机交互UX拆解">
+      <h2 id="ux-split-title">Human-Computer Interaction UX Breakdown</h2>
+      <div className="ux-split-options" role="tablist" aria-label="Human-Computer Interaction UX Breakdown">
         {OPTIONS.map((option) => {
           const on = selected === option
           return (
