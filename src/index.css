@@ -1400,11 +1400,11 @@ a { color: inherit; text-decoration: none; }
 .ux-chain-start {
   position: absolute;
   display: block;
-  width: calc(100% * 4104 / 2894);
-  height: calc(100% * 3889 / 3488);
+  width: calc(100% * 3488 / 2894 * 5754 / 4646);
+  height: 100%;
   max-width: none;
-  left: calc(-100% * 542 / 2894);
-  top: calc(-100% * 224 / 3488);
+  left: calc(-100% * 3488 / 2894 * 429 / 4646);
+  top: 0;
 }
 
 .ux-left-detail {
