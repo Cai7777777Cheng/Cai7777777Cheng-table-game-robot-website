@@ -9,6 +9,7 @@ const OPTION_TITLES = {
 } as const
 
 const robotSrc = `${import.meta.env.BASE_URL}ux-chain-start-robot.jpg`
+const middleRobotSrc = `${import.meta.env.BASE_URL}ux-chain-middle-robot-v1.png`
 
 function UxChain({ option, active }: { option: (typeof OPTIONS)[number]; active: boolean }) {
   const ref = useRef<HTMLDivElement>(null)
@@ -38,9 +39,12 @@ function UxChain({ option, active }: { option: (typeof OPTIONS)[number]; active:
     const observer = new ResizeObserver(fit)
     observer.observe(panel)
     window.addEventListener('resize', fit)
+    const photo = chain.querySelector('.ux-chain-photo')
+    photo?.addEventListener('load', fit)
     return () => {
       observer.disconnect()
       window.removeEventListener('resize', fit)
+      photo?.removeEventListener('load', fit)
       panel.style.height = ''
     }
   }, [active])
@@ -50,7 +54,19 @@ function UxChain({ option, active }: { option: (typeof OPTIONS)[number]; active:
       <div className="ux-chain-robot">
         <img className="ux-chain-start" src={robotSrc} alt="" />
       </div>
-      <span className="ux-chain-main" aria-hidden="true" />
+      <span className="ux-leader ux-leader-link" aria-hidden="true" />
+      {option === 1 ? (
+        <img
+          className="ux-chain-photo"
+          src={middleRobotSrc}
+          alt=""
+          width={3510}
+          height={3889}
+          loading="lazy"
+        />
+      ) : (
+        <span className="ux-chain-main" aria-hidden="true" />
+      )}
       <div className="ux-chain-side" aria-hidden="true">
         <span className="ux-leader" />
         <span className="ux-thumb" />
