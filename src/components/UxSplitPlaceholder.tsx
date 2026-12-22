@@ -3,7 +3,7 @@ import { useState } from 'react'
 const OPTIONS = [1, 2, 3] as const
 
 const OPTION_TITLES = {
-  1: 'Shared Board-Game Atmosphere',
+  1: 'Shared Game Atmosphere',
   2: 'Beginner Guidance',
   3: 'Private Emotion Sharing',
 } as const
