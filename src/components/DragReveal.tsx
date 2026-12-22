@@ -1,5 +1,5 @@
 import { useRef, useState, type KeyboardEvent, type PointerEvent } from 'react'
-import { useNearElement } from '../useNear.tsx'
+import { IMAGE_PLACEHOLDER, useNearElement, useQueuedSrc } from '../useNear.tsx'
 
 type DragRevealProps = {
   src: string
@@ -14,6 +14,10 @@ export function DragReveal({ src, alt, coverSrc }: DragRevealProps) {
   const draggingRef = useRef(false)
   const [value, setValue] = useState(68.0)
   const photosReady = useNearElement(frameRef, '240px 0px')
+  const photoRef = useRef<HTMLImageElement>(null)
+  const coverRef = useRef<HTMLImageElement>(null)
+  const queuedSrc = useQueuedSrc(photoRef, src, photosReady)
+  const queuedCoverSrc = useQueuedSrc(coverRef, coverSrc, photosReady && Boolean(coverSrc))
 
   const commit = (next: number) => {
     const clamped = Math.min(100, Math.max(0, next))
@@ -74,14 +78,14 @@ export function DragReveal({ src, alt, coverSrc }: DragRevealProps) {
 
   return (
     <div className="reveal" ref={frameRef}>
-      <img className="reveal-photo" src={photosReady ? src : undefined} alt={alt} width={4087} height={2304} decoding="async" />
+      <img ref={photoRef} className="reveal-photo" src={queuedSrc ?? IMAGE_PLACEHOLDER} alt={alt} width={4087} height={2304} decoding="async" />
       <div
         className="reveal-cover"
         style={{ clipPath: `inset(0 ${100 - value}% 0 0)` }}
         aria-hidden="true"
       >
         {coverSrc ? (
-          <img className="reveal-photo" src={photosReady ? coverSrc : undefined} alt="" width={4087} height={2304} decoding="async" />
+          <img ref={coverRef} className="reveal-photo" src={queuedCoverSrc ?? IMAGE_PLACEHOLDER} alt="" width={4087} height={2304} decoding="async" />
         ) : (
           <div className="reveal-placeholder" />
         )}

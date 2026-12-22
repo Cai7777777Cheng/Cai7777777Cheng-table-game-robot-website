@@ -29,6 +29,7 @@ function StoryPhoto({
       height={height}
       onError={(event) => {
         const img = event.currentTarget
+        if (!img.currentSrc || img.currentSrc.startsWith('data:')) return
         if (tries.current >= 2) return
         tries.current += 1
         img.src = `${src}${src.includes('?') ? '&' : '?'}try=${tries.current}`
