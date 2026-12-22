@@ -1381,17 +1381,59 @@ a { color: inherit; text-decoration: none; }
 }
 
 .ux-chain-robot {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 0.7rem;
+  width: 7.4rem;
+}
+
+.ux-left-frame {
   position: relative;
-  display: grid;
-  place-items: center;
+  display: block;
+  width: 7.4rem;
+  height: calc(7.4rem * 3488 / 2894);
+  overflow: hidden;
+  background: #fff;
 }
 
 .ux-chain-start {
+  position: absolute;
   display: block;
-  width: 7.4rem;
-  height: 7.4rem;
-  object-fit: contain;
-  background: #fff;
+  width: calc(100% * 4104 / 2894);
+  height: calc(100% * 3889 / 3488);
+  max-width: none;
+  left: calc(-100% * 542 / 2894);
+  top: calc(-100% * 224 / 3488);
+}
+
+.ux-left-detail {
+  margin: 0;
+}
+
+.ux-thumb-left img {
+  position: absolute;
+  left: 0;
+  top: 50%;
+  width: 100%;
+  height: auto;
+  max-width: none;
+  transform: translateY(-50%);
+}
+
+.ux-thumb-left .seam-callout {
+  top: 50%;
+  right: auto;
+  bottom: auto;
+  left: 0;
+  width: 100%;
+  height: calc(7.4rem * 3922 / 6660);
+  transform: translateY(-50%);
+}
+
+.ux-left-caption {
+  width: 100%;
+  text-align: left;
 }
 
 .ux-chain-main {
@@ -1410,8 +1452,13 @@ a { color: inherit; text-decoration: none; }
   background: transparent;
 }
 
-.ux-leader-link {
+.ux-leader-link-slot {
   width: 3.2rem;
+  visibility: hidden;
+}
+
+.ux-leader-link {
+  position: absolute;
 }
 
 .ux-chain-side {
@@ -1465,12 +1512,41 @@ a { color: inherit; text-decoration: none; }
   transition: width 220ms ease, height 220ms ease, filter 220ms ease, opacity 220ms ease;
 }
 
-.ux-thumb-left {
+.ux-thumb-fade {
+  position: relative;
+  overflow: hidden;
+  background: #fff;
+}
+
+.ux-thumb-fade img {
   position: absolute;
-  top: calc(100% + 1.15rem);
-  left: 0;
-  width: calc(7.6rem * 390 / 668);
-  height: 4.7rem;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  object-fit: cover;
+  object-position: left center;
+}
+
+.ux-thumb-lights {
+  opacity: 0;
+  animation: ux-lights-fade 4.8s ease-in-out infinite;
+}
+
+@keyframes ux-lights-fade {
+  0%,
+  16% { opacity: 0; }
+  42%,
+  62% { opacity: 1; }
+  88%,
+  100% { opacity: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ux-thumb-lights {
+    animation: none;
+    opacity: 1;
+  }
 }
 
 .ux-thumb-caption {
