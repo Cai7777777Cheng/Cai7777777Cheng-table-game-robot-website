@@ -14,7 +14,7 @@ const THUMB_CAPTIONS = [
   'Robot arm and waist-twist interaction',
 ] as const
 
-const robotSrc = `${import.meta.env.BASE_URL}ux-chain-start-robot.jpg`
+const robotSrc = `${import.meta.env.BASE_URL}ux-chain-top-left-v1.jpg`
 const middleRobotSrc = `${import.meta.env.BASE_URL}ux-chain-middle-robot-v2.jpg`
 const torsoSrc = `${import.meta.env.BASE_URL}nomo-torso-speaker-grille-orig-v1.webp`
 const assembleEndSrc = `${import.meta.env.BASE_URL}page2-assemble-end.jpg`
@@ -233,7 +233,7 @@ function UxChain({ option, active }: { option: (typeof OPTIONS)[number]; active:
     <div className="ux-chain" data-chain={option} ref={ref}>
       <div className="ux-chain-robot">
         <span className="ux-left-frame ux-chain-start-frame">
-          <img className="ux-chain-start" src={robotSrc} alt="" width={4104} height={3889} />
+          <img className="ux-chain-start" src={robotSrc} alt="" width={5754} height={4646} />
         </span>
         <figure className="ux-left-detail">
           <span className="ux-left-frame ux-thumb-left">
