@@ -15,28 +15,36 @@ const active = new Set<QueueJob>()
 const idleWaiters = new Set<() => void>()
 let scrollBound = false
 
+function boxOf(el: HTMLImageElement) {
+  const rect = el.getBoundingClientRect()
+  if (rect.width >= 1 || rect.height >= 1) return rect
+  return el.parentElement?.getBoundingClientRect() ?? rect
+}
+
 function isHidden(el: HTMLImageElement) {
   if (el.closest('[hidden]')) return true
-  const rect = el.getBoundingClientRect()
+  const style = getComputedStyle(el)
+  if (style.display === 'none' || style.visibility === 'hidden') return true
+  const rect = boxOf(el)
   return rect.width < 1 && rect.height < 1
 }
 
 function isInView(el: HTMLImageElement) {
   if (isHidden(el)) return false
-  const rect = el.getBoundingClientRect()
+  const rect = boxOf(el)
   const view = window.innerHeight || 1
   return rect.bottom > 0 && rect.top < view
 }
 
 function isFar(el: HTMLImageElement) {
-  const rect = el.getBoundingClientRect()
+  const rect = boxOf(el)
   const view = window.innerHeight || 1
   return rect.bottom < -view * 0.5 || rect.top > view * 1.5
 }
 
 function priority(el: HTMLImageElement) {
   if (isHidden(el)) return 1_000_000
-  const rect = el.getBoundingClientRect()
+  const rect = boxOf(el)
   const view = window.innerHeight || 1
   if (rect.bottom > 0 && rect.top < view) return Math.max(0, rect.top)
   if (rect.top >= view) return 10_000 + (rect.top - view)
@@ -88,6 +96,7 @@ function abortFarJobs() {
     if (job.done || !isFar(job.el)) continue
     job.aborted = true
     job.controller?.abort()
+    job.el.src = 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///ywAAAAAAQABAAACAUwAOw=='
     if (job.objectUrl) URL.revokeObjectURL(job.objectUrl)
     job.objectUrl = undefined
     job.started = false
@@ -117,9 +126,9 @@ function pump() {
   if (visibleImagesBusy()) return
 
   while (active.size < 1 && waiting.length) {
-    const next = waiting[0]
-    if (priority(next.el) >= 10_000) break
-    waiting.shift()
+    const nextIndex = waiting.findIndex((job) => !isHidden(job.el) && priority(job.el) < 10_000)
+    if (nextIndex < 0) break
+    const [next] = waiting.splice(nextIndex, 1)
     start(next)
   }
   notifyIdle()
@@ -149,6 +158,9 @@ export function requestImageSlot(
     if (job.started && !job.done) {
       job.aborted = true
       job.controller?.abort()
+      job.el.src = 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///ywAAAAAAQABAAACAUwAOw=='
+      if (job.objectUrl) URL.revokeObjectURL(job.objectUrl)
+      job.objectUrl = undefined
       finish(job)
     }
   }

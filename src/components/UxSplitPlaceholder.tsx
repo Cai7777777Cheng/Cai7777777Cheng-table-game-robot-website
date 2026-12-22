@@ -34,17 +34,16 @@ type EdgeCache = {
 const edgeCache = new WeakMap<HTMLImageElement, EdgeCache>()
 
 function artworkEdges(img: HTMLImageElement): EdgeCache | null {
-  if (!img.complete || img.naturalWidth === 0) return null
+  if (!img.complete || img.naturalWidth < 2) return null
   const cached = edgeCache.get(img)
   if (cached) return cached
 
   const canvas = document.createElement('canvas')
-  const scale = Math.min(1, 1200 / Math.max(img.naturalWidth, img.naturalHeight))
-  canvas.width = Math.max(1, Math.round(img.naturalWidth * scale))
-  canvas.height = Math.max(1, Math.round(img.naturalHeight * scale))
+  canvas.width = img.naturalWidth
+  canvas.height = img.naturalHeight
   const ctx = canvas.getContext('2d', { willReadFrequently: true })
   if (!ctx) return null
-  ctx.drawImage(img, 0, 0, canvas.width, canvas.height)
+  ctx.drawImage(img, 0, 0)
   const { data, width, height } = ctx.getImageData(0, 0, canvas.width, canvas.height)
   const left = new Int16Array(height)
   const right = new Int16Array(height)
@@ -71,7 +70,7 @@ function artworkEdges(img: HTMLImageElement): EdgeCache | null {
         }
       } else if (inMain && !mainClosed) {
         gap += 1
-        if (gap > Math.max(2, 36 * scale)) mainClosed = true
+        if (gap > 36) mainClosed = true
       }
     }
   }
@@ -239,7 +238,7 @@ function UxChain({ option, active }: { option: (typeof OPTIONS)[number]; active:
             {active ? (
               <DeferredImg className="ux-chain-start" src={robotSrc} alt="" width={5754} height={4646} fetchPriority="low" />
             ) : (
-              <img className="ux-chain-start" alt="" width={5754} height={4646} />
+              <img className="ux-chain-start" alt="" width={5754} height={4646} src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///ywAAAAAAQABAAACAUwAOw==" />
             )}
           </span>
           <figcaption className="ux-thumb-caption ux-left-caption">{FACE_CAPTION}</figcaption>
@@ -249,7 +248,7 @@ function UxChain({ option, active }: { option: (typeof OPTIONS)[number]; active:
             {active ? (
               <DeferredImg src={torsoSrc} alt="Nomo’s torso" width={6660} height={3922} fetchPriority="low" />
             ) : (
-              <img alt="" width={6660} height={3922} />
+              <img alt="" width={6660} height={3922} src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///ywAAAAAAQABAAACAUwAOw==" />
             )}
           </span>
           <figcaption className="ux-thumb-caption ux-left-caption">{MIC_CAPTION}</figcaption>

@@ -1,6 +1,11 @@
 import { useEffect, useRef, useState, type ImgHTMLAttributes } from 'react'
 import { requestImageSlot, whenVisibleImagesIdle } from './imageQueue.ts'
 
+// A loaded transparent pixel keeps the reserved box and avoids the browser's
+// broken-image icon and alt text while the real file is still waiting.
+export const IMAGE_PLACEHOLDER =
+  'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///ywAAAAAAQABAAACAUwAOw=='
+
 export function useNearElement(
   ref: { current: HTMLElement | null },
   rootMargin: string,
@@ -139,7 +144,7 @@ export function DeferredImg({ src, rootMargin = '240px 0px', onLoad, onError, ..
   return (
     <img
       ref={ref}
-      src={queuedSrc}
+      src={queuedSrc ?? IMAGE_PLACEHOLDER}
       decoding="async"
       onLoad={onLoad}
       onError={onError}

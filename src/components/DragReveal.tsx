@@ -1,5 +1,5 @@
 import { useRef, useState, type KeyboardEvent, type PointerEvent } from 'react'
-import { useNearElement, useQueuedSrc } from '../useNear.tsx'
+import { IMAGE_PLACEHOLDER, useNearElement, useQueuedSrc } from '../useNear.tsx'
 
 type DragRevealProps = {
   src: string
@@ -78,14 +78,14 @@ export function DragReveal({ src, alt, coverSrc }: DragRevealProps) {
 
   return (
     <div className="reveal" ref={frameRef}>
-      <img ref={photoRef} className="reveal-photo" src={queuedSrc} alt={alt} width={4087} height={2304} decoding="async" />
+      <img ref={photoRef} className="reveal-photo" src={queuedSrc ?? IMAGE_PLACEHOLDER} alt={alt} width={4087} height={2304} decoding="async" />
       <div
         className="reveal-cover"
         style={{ clipPath: `inset(0 ${100 - value}% 0 0)` }}
         aria-hidden="true"
       >
         {coverSrc ? (
-          <img ref={coverRef} className="reveal-photo" src={queuedCoverSrc} alt="" width={4087} height={2304} decoding="async" />
+          <img ref={coverRef} className="reveal-photo" src={queuedCoverSrc ?? IMAGE_PLACEHOLDER} alt="" width={4087} height={2304} decoding="async" />
         ) : (
           <div className="reveal-placeholder" />
         )}

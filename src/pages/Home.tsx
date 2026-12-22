@@ -4,7 +4,7 @@ import { DragReveal } from '../components/DragReveal.tsx'
 import { ProjectStory } from '../components/ProjectStory.tsx'
 import { ScreenBreakdown } from '../components/ScreenBreakdown.tsx'
 import { UxSplitPlaceholder } from '../components/UxSplitPlaceholder.tsx'
-import { DeferredImg, useAfterVisibleImages, useNearElement, useQueuedSrc } from '../useNear.tsx'
+import { DeferredImg, IMAGE_PLACEHOLDER, useAfterVisibleImages, useNearElement, useQueuedSrc } from '../useNear.tsx'
 import {
   howToCenterDelta,
   howToViewportHeight,
@@ -402,7 +402,7 @@ const HowToClip = memo(function HowToClip() {
         showHowStill()
       }}
     >
-      <img ref={posterRef} className="how-still on" src={queuedPoster} alt="" decoding="async" />
+      <img ref={posterRef} className="how-still on" src={queuedPoster ?? IMAGE_PLACEHOLDER} alt="" decoding="async" />
       <video
         ref={videoRef}
         src={videoReady ? howClipSrc : undefined}
@@ -648,7 +648,7 @@ const HowToLeftClip = memo(function HowToLeftClip() {
         showLastFrame()
       }}
     >
-      <img ref={posterRef} className="how-still on" src={queuedPoster} alt="" decoding="async" />
+      <img ref={posterRef} className="how-still on" src={queuedPoster ?? IMAGE_PLACEHOLDER} alt="" decoding="async" />
       <video
         ref={videoRef}
         src={videoReady ? howLeftSrc : undefined}
@@ -1023,7 +1023,7 @@ export function Home() {
           <img
             ref={lightsRef}
             className="page2-lights"
-            src={queuedLights}
+            src={queuedLights ?? IMAGE_PLACEHOLDER}
             alt=""
             width={3840}
             height={2160}
