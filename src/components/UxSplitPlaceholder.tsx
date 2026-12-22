@@ -8,39 +8,121 @@ const OPTION_TITLES = {
   3: 'Private Emotion Sharing',
 } as const
 
+const THUMB_CAPTIONS = [
+  'Multimedia AIGC visual output matched to emotion and game atmosphere',
+  'Robot expression changes',
+  'Robot arm and waist-twist interaction',
+] as const
+
 const robotSrc = `${import.meta.env.BASE_URL}ux-chain-start-robot.jpg`
 const middleRobotSrc = `${import.meta.env.BASE_URL}ux-chain-middle-robot-v1.png`
 
-// Rightmost visible artwork in ux-chain-middle-robot-v1.png, at the vertical
-// centers of the three gray blocks.
-const CHAIN_ONE_ART_RIGHT = [0.894, 0.7023, 0.7128] as const
+type EdgeCache = { width: number; height: number; left: Int16Array; right: Int16Array }
 
-function placeChainOneLeaders(chain: HTMLElement) {
-  if (chain.dataset.chain !== '1') return
-  const photo = chain.querySelector('.ux-chain-photo')
-  const leaders = chain.querySelectorAll('.ux-leader-reach')
-  const thumbs = chain.querySelectorAll('.ux-thumb')
-  if (!(photo instanceof HTMLElement) || leaders.length !== 3 || thumbs.length !== 3) return
+const edgeCache = new WeakMap<HTMLImageElement, EdgeCache>()
 
-  chain.style.position = 'relative'
+function artworkEdges(img: HTMLImageElement): EdgeCache | null {
+  if (!img.complete || img.naturalWidth === 0) return null
+  const cached = edgeCache.get(img)
+  if (cached) return cached
+
+  const canvas = document.createElement('canvas')
+  canvas.width = img.naturalWidth
+  canvas.height = img.naturalHeight
+  const ctx = canvas.getContext('2d', { willReadFrequently: true })
+  if (!ctx) return null
+  ctx.drawImage(img, 0, 0)
+  const { data, width, height } = ctx.getImageData(0, 0, canvas.width, canvas.height)
+  const left = new Int16Array(height)
+  const right = new Int16Array(height)
+  left.fill(-1)
+  right.fill(-1)
+
+  for (let y = 0; y < height; y += 1) {
+    const row = y * width * 4
+    for (let x = 0; x < width; x += 1) {
+      const i = row + x * 4
+      const art = data[i + 3] > 20 && !(data[i] > 246 && data[i + 1] > 246 && data[i + 2] > 246)
+      if (!art) continue
+      if (left[y] < 0) left[y] = x
+      right[y] = x
+    }
+  }
+
+  const edges = { width, height, left, right }
+  edgeCache.set(img, edges)
+  return edges
+}
+
+function artworkEdgeAt(img: HTMLImageElement, yFrac: number, side: 'left' | 'right') {
+  const edges = artworkEdges(img)
+  if (!edges) return null
+  const y = Math.max(0, Math.min(edges.height - 1, Math.round(yFrac * (edges.height - 1))))
+  const value = side === 'left' ? edges.left[y] : edges.right[y]
+  if (value < 0) return null
+  return value / edges.width
+}
+
+function localBox(chain: HTMLElement) {
   const chainBox = chain.getBoundingClientRect()
   const scale = chain.offsetWidth > 0 ? chainBox.width / chain.offsetWidth : 1
-  const photoBox = photo.getBoundingClientRect()
+  return { chainBox, scale }
+}
+
+function placeLeaders(chain: HTMLElement) {
+  chain.style.position = 'relative'
+  const { chainBox, scale } = localBox(chain)
+  const photo = chain.querySelector('.ux-chain-photo')
+  const main = chain.querySelector('.ux-chain-main')
+  const thumbs = chain.querySelectorAll('.ux-chain-side .ux-thumb')
+  const leaders = chain.querySelectorAll('.ux-leader-reach')
+  const slots = chain.querySelectorAll('.ux-leader-slot')
 
   leaders.forEach((leader, index) => {
-    if (!(leader instanceof HTMLElement)) return
+    if (!(leader instanceof HTMLElement) || !(thumbs[index] instanceof HTMLElement)) return
     const thumb = thumbs[index].getBoundingClientRect()
-    const start = photoBox.left + CHAIN_ONE_ART_RIGHT[index] * photoBox.width
-    const end = thumb.left
     const centerY = (thumb.top + thumb.bottom) / 2
+    let start = slots[index]?.getBoundingClientRect().left ?? chainBox.left
+
+    if (photo instanceof HTMLImageElement) {
+      const photoBox = photo.getBoundingClientRect()
+      const yFrac = (centerY - photoBox.top) / photoBox.height
+      const edge = artworkEdgeAt(photo, yFrac, 'right')
+      if (edge !== null) start = photoBox.left + edge * photoBox.width
+    } else if (main instanceof HTMLElement) {
+      start = main.getBoundingClientRect().right
+    }
+
     leader.style.left = `${(start - chainBox.left) / scale}px`
-    leader.style.width = `${Math.max(0, end - start) / scale}px`
+    leader.style.width = `${Math.max(0, thumb.left - start) / scale}px`
     leader.style.top = `${(centerY - chainBox.top) / scale}px`
   })
+
+  const leftThumb = chain.querySelector('.ux-thumb-left')
+  const leftLeader = chain.querySelector('.ux-leader-left-reach')
+  if (!(leftThumb instanceof HTMLElement) || !(leftLeader instanceof HTMLElement)) return
+
+  const leftBox = leftThumb.getBoundingClientRect()
+  const lineY = leftBox.top - 6 * scale
+  let end = chainBox.right
+  if (photo instanceof HTMLImageElement) {
+    const photoBox = photo.getBoundingClientRect()
+    const yFrac = (lineY - photoBox.top) / photoBox.height
+    const edge = artworkEdgeAt(photo, yFrac, 'left')
+    end = edge === null ? photoBox.left : photoBox.left + edge * photoBox.width
+  } else if (main instanceof HTMLElement) {
+    end = main.getBoundingClientRect().left
+  }
+
+  const start = leftBox.right
+  leftLeader.style.left = `${(start - chainBox.left) / scale}px`
+  leftLeader.style.width = `${Math.max(0, end - start) / scale}px`
+  leftLeader.style.top = `${(lineY - chainBox.top) / scale}px`
 }
 
 function UxChain({ option, active }: { option: (typeof OPTIONS)[number]; active: boolean }) {
   const ref = useRef<HTMLDivElement>(null)
+  const [chosen, setChosen] = useState<number | null>(null)
 
   useLayoutEffect(() => {
     if (!active) return
@@ -52,6 +134,12 @@ function UxChain({ option, active }: { option: (typeof OPTIONS)[number]; active:
       const leftCard = document.querySelector('#cards .card.how-left')
       const rightCard = document.querySelector('#cards .card.how-locked')
       chain.style.transform = 'none'
+      chain.style.paddingBottom = '0px'
+      const leftThumb = chain.querySelector('.ux-thumb-left')
+      if (leftThumb instanceof HTMLElement) {
+        const overflow = leftThumb.getBoundingClientRect().bottom - chain.getBoundingClientRect().bottom
+        chain.style.paddingBottom = `${Math.max(0, overflow + 8)}px`
+      }
       const chainBox = chain.getBoundingClientRect()
       const natural = chainBox.width
       if (!leftCard || !rightCard || natural <= 0) return
@@ -59,29 +147,42 @@ function UxChain({ option, active }: { option: (typeof OPTIONS)[number]; active:
       const targetRight = rightCard.getBoundingClientRect().right
       const scale = (targetRight - targetLeft) / natural
       const dx = targetLeft - chainBox.left
+      chain.style.setProperty('--ux-scale', String(scale))
       chain.style.transform = `translateX(${dx}px) scale(${scale})`
       panel.style.height = `${chain.offsetHeight * scale}px`
-      placeChainOneLeaders(chain)
+      placeLeaders(chain)
     }
 
     fit()
     const observer = new ResizeObserver(fit)
     observer.observe(panel)
+    observer.observe(chain)
     window.addEventListener('resize', fit)
     const photo = chain.querySelector('.ux-chain-photo')
     photo?.addEventListener('load', fit)
+
+    let frame = 0
+    const started = performance.now()
+    const follow = (now: number) => {
+      placeLeaders(chain)
+      if (now - started < 360) frame = requestAnimationFrame(follow)
+    }
+    frame = requestAnimationFrame(follow)
+
     return () => {
+      cancelAnimationFrame(frame)
       observer.disconnect()
       window.removeEventListener('resize', fit)
       photo?.removeEventListener('load', fit)
       panel.style.height = ''
     }
-  }, [active])
+  }, [active, chosen])
 
   return (
     <div className="ux-chain" data-chain={option} ref={ref}>
       <div className="ux-chain-robot">
         <img className="ux-chain-start" src={robotSrc} alt="" />
+        <span className="ux-thumb ux-thumb-left" aria-hidden="true" />
       </div>
       <span className="ux-leader ux-leader-link" aria-hidden="true" />
       {option === 1 ? (
@@ -96,30 +197,33 @@ function UxChain({ option, active }: { option: (typeof OPTIONS)[number]; active:
       ) : (
         <span className="ux-chain-main" aria-hidden="true" />
       )}
-      <div className="ux-chain-side" aria-hidden="true">
-        {option === 1 ? (
-          <>
-            <span className="ux-leader ux-leader-slot" />
+      <div className={chosen === null ? 'ux-chain-side' : 'ux-chain-side has-choice'}>
+        {THUMB_CAPTIONS.map((caption, index) => (
+          <button
+            key={caption}
+            type="button"
+            className={
+              chosen === null
+                ? 'ux-thumb-choice'
+                : chosen === index
+                  ? 'ux-thumb-choice is-on'
+                  : 'ux-thumb-choice is-dim'
+            }
+            aria-pressed={chosen === index}
+            onClick={() => setChosen(index)}
+          >
             <span className="ux-thumb" />
-            <span className="ux-leader ux-leader-slot" />
-            <span className="ux-thumb" />
-            <span className="ux-leader ux-leader-slot" />
-            <span className="ux-thumb" />
-            <span className="ux-leader ux-leader-reach" />
-            <span className="ux-leader ux-leader-reach" />
-            <span className="ux-leader ux-leader-reach" />
-          </>
-        ) : (
-          <>
-            <span className="ux-leader" />
-            <span className="ux-thumb" />
-            <span className="ux-leader" />
-            <span className="ux-thumb" />
-            <span className="ux-leader" />
-            <span className="ux-thumb" />
-          </>
-        )}
+            <span className="ux-thumb-caption">{caption}</span>
+          </button>
+        ))}
+        <span className="ux-leader ux-leader-slot" aria-hidden="true" />
+        <span className="ux-leader ux-leader-slot" aria-hidden="true" />
+        <span className="ux-leader ux-leader-slot" aria-hidden="true" />
       </div>
+      <span className="ux-leader ux-leader-reach" aria-hidden="true" />
+      <span className="ux-leader ux-leader-reach" aria-hidden="true" />
+      <span className="ux-leader ux-leader-reach" aria-hidden="true" />
+      <span className="ux-leader ux-leader-left-reach" aria-hidden="true" />
     </div>
   )
 }
