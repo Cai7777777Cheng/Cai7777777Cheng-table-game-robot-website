@@ -15,7 +15,7 @@ const THUMB_CAPTIONS = [
 ] as const
 
 const robotSrc = `${import.meta.env.BASE_URL}ux-chain-start-robot.jpg`
-const middleRobotSrc = `${import.meta.env.BASE_URL}ux-chain-middle-robot-v1.png`
+const middleRobotSrc = `${import.meta.env.BASE_URL}ux-chain-middle-robot-v2.jpg`
 
 type EdgeCache = { width: number; height: number; left: Int16Array; right: Int16Array }
 
@@ -190,7 +190,7 @@ function UxChain({ option, active }: { option: (typeof OPTIONS)[number]; active:
           className="ux-chain-photo"
           src={middleRobotSrc}
           alt=""
-          width={3510}
+          width={3902}
           height={3889}
           loading="lazy"
         />
