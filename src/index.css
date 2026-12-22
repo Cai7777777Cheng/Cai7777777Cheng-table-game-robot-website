@@ -1393,6 +1393,7 @@ a { color: inherit; text-decoration: none; }
   display: block;
   width: 7.4rem;
   overflow: hidden;
+  border-radius: 0.35rem;
   background: #fff;
 }
 
