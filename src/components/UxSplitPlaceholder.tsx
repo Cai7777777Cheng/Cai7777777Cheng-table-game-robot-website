@@ -11,6 +11,34 @@ const OPTION_TITLES = {
 const robotSrc = `${import.meta.env.BASE_URL}ux-chain-start-robot.jpg`
 const middleRobotSrc = `${import.meta.env.BASE_URL}ux-chain-middle-robot-v1.png`
 
+// Rightmost visible artwork in ux-chain-middle-robot-v1.png, at the vertical
+// centers of the three gray blocks.
+const CHAIN_ONE_ART_RIGHT = [0.894, 0.7023, 0.7128] as const
+
+function placeChainOneLeaders(chain: HTMLElement) {
+  if (chain.dataset.chain !== '1') return
+  const photo = chain.querySelector('.ux-chain-photo')
+  const leaders = chain.querySelectorAll('.ux-leader-reach')
+  const thumbs = chain.querySelectorAll('.ux-thumb')
+  if (!(photo instanceof HTMLElement) || leaders.length !== 3 || thumbs.length !== 3) return
+
+  chain.style.position = 'relative'
+  const chainBox = chain.getBoundingClientRect()
+  const scale = chain.offsetWidth > 0 ? chainBox.width / chain.offsetWidth : 1
+  const photoBox = photo.getBoundingClientRect()
+
+  leaders.forEach((leader, index) => {
+    if (!(leader instanceof HTMLElement)) return
+    const thumb = thumbs[index].getBoundingClientRect()
+    const start = photoBox.left + CHAIN_ONE_ART_RIGHT[index] * photoBox.width
+    const end = thumb.left
+    const centerY = (thumb.top + thumb.bottom) / 2
+    leader.style.left = `${(start - chainBox.left) / scale}px`
+    leader.style.width = `${Math.max(0, end - start) / scale}px`
+    leader.style.top = `${(centerY - chainBox.top) / scale}px`
+  })
+}
+
 function UxChain({ option, active }: { option: (typeof OPTIONS)[number]; active: boolean }) {
   const ref = useRef<HTMLDivElement>(null)
 
@@ -33,6 +61,7 @@ function UxChain({ option, active }: { option: (typeof OPTIONS)[number]; active:
       const dx = targetLeft - chainBox.left
       chain.style.transform = `translateX(${dx}px) scale(${scale})`
       panel.style.height = `${chain.offsetHeight * scale}px`
+      placeChainOneLeaders(chain)
     }
 
     fit()
@@ -68,12 +97,25 @@ function UxChain({ option, active }: { option: (typeof OPTIONS)[number]; active:
         <span className="ux-chain-main" aria-hidden="true" />
       )}
       <div className="ux-chain-side" aria-hidden="true">
-        <span className="ux-leader" />
-        <span className="ux-thumb" />
-        <span className="ux-leader" />
-        <span className="ux-thumb" />
-        <span className="ux-leader" />
-        <span className="ux-thumb" />
+        {option === 1 ? (
+          <>
+            <span className="ux-thumb" />
+            <span className="ux-thumb" />
+            <span className="ux-thumb" />
+            <span className="ux-leader ux-leader-reach" />
+            <span className="ux-leader ux-leader-reach" />
+            <span className="ux-leader ux-leader-reach" />
+          </>
+        ) : (
+          <>
+            <span className="ux-leader" />
+            <span className="ux-thumb" />
+            <span className="ux-leader" />
+            <span className="ux-thumb" />
+            <span className="ux-leader" />
+            <span className="ux-thumb" />
+          </>
+        )}
       </div>
     </div>
   )
