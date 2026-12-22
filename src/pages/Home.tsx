@@ -113,7 +113,6 @@ const howLeftPosterSrc = `${import.meta.env.BASE_URL}how-to-use-nomo-left-poster
 const howRightSrc = `${import.meta.env.BASE_URL}how-to-use-nomo-right-v1.jpg`
 // Seam stills: bump the filename here when a new still ships (v4 / torso v3).
 const lowerSeamSrc = `${import.meta.env.BASE_URL}nomo-lower-speaker-orig-v1.webp`
-const torsoSeamSrc = `${import.meta.env.BASE_URL}nomo-torso-speaker-grille-orig-v1.webp`
 const speakerDetailSrc = `${import.meta.env.BASE_URL}nomo-speaker-detail-v1.webp`
 const hapticNextSrc = `${import.meta.env.BASE_URL}haptic-link-next-v1.jpg`
 
@@ -1135,38 +1134,6 @@ export function Home() {
             fetchPriority="low"
           />
         </div>
-      </section>
-
-      <section className="lower-seam" aria-label="Nomo torso">
-        <div className="lower-seam-frame">
-          <DeferredImg
-            src={torsoSeamSrc}
-            alt="Nomo’s torso"
-            width={6660}
-            height={3922}
-            fetchPriority="low"
-          />
-          <motion.svg
-            className="seam-callout"
-            viewBox="0 0 5248 2952"
-            preserveAspectRatio="xMidYMid meet"
-            aria-hidden="true"
-            {...rise()}
-          >
-            <g transform="translate(433.6 380.6)">
-              <g fill="none" stroke="#6e6e6e" strokeWidth="5" strokeLinecap="round">
-                <line x1="3197" y1="2316" x2="3524" y2="2316" />
-              </g>
-              <g fill="none" stroke="#3a3a3a" strokeWidth="12" strokeLinecap="round" strokeLinejoin="round">
-                <rect x="3551" y="2096" width="56" height="122" rx="28" />
-                <path d="M 3534 2168 L 3534 2224 A 45 42 0 0 0 3624 2224 L 3624 2168" />
-                <line x1="3579" y1="2266" x2="3579" y2="2312" />
-                <line x1="3558" y1="2312" x2="3600" y2="2312" />
-              </g>
-            </g>
-          </motion.svg>
-        </div>
-        <p className="lower-seam-caption">Built-in microphone collects players’ voices, judges changes in mood and atmosphere from conversation & the volume.</p>
       </section>
 
       <ScreenBreakdown id="ux" />

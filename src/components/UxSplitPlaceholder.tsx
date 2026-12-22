@@ -16,8 +16,19 @@ const THUMB_CAPTIONS = [
 
 const robotSrc = `${import.meta.env.BASE_URL}ux-chain-start-robot.jpg`
 const middleRobotSrc = `${import.meta.env.BASE_URL}ux-chain-middle-robot-v2.jpg`
+const torsoSrc = `${import.meta.env.BASE_URL}nomo-torso-speaker-grille-orig-v1.webp`
+const assembleEndSrc = `${import.meta.env.BASE_URL}page2-assemble-end.jpg`
+const lightsSrc = `${import.meta.env.BASE_URL}page2-lights-on.jpg`
+const MIC_CAPTION =
+  'Built-in microphone collects players’ voices, judges changes in mood and atmosphere from conversation & the volume.'
 
-type EdgeCache = { width: number; height: number; left: Int16Array; right: Int16Array }
+type EdgeCache = {
+  width: number
+  height: number
+  left: Int16Array
+  right: Int16Array
+  mainRight: Int16Array
+}
 
 const edgeCache = new WeakMap<HTMLImageElement, EdgeCache>()
 
@@ -35,30 +46,48 @@ function artworkEdges(img: HTMLImageElement): EdgeCache | null {
   const { data, width, height } = ctx.getImageData(0, 0, canvas.width, canvas.height)
   const left = new Int16Array(height)
   const right = new Int16Array(height)
+  const mainRight = new Int16Array(height)
   left.fill(-1)
   right.fill(-1)
+  mainRight.fill(-1)
 
   for (let y = 0; y < height; y += 1) {
     const row = y * width * 4
+    let gap = 0
+    let inMain = false
+    let mainClosed = false
     for (let x = 0; x < width; x += 1) {
       const i = row + x * 4
       const art = data[i + 3] > 20 && !(data[i] > 246 && data[i + 1] > 246 && data[i + 2] > 246)
-      if (!art) continue
-      if (left[y] < 0) left[y] = x
-      right[y] = x
+      if (art) {
+        if (left[y] < 0) left[y] = x
+        right[y] = x
+        if (!mainClosed) {
+          inMain = true
+          mainRight[y] = x
+          gap = 0
+        }
+      } else if (inMain && !mainClosed) {
+        gap += 1
+        if (gap > 36) mainClosed = true
+      }
     }
   }
 
-  const edges = { width, height, left, right }
+  const edges = { width, height, left, right, mainRight }
   edgeCache.set(img, edges)
   return edges
 }
 
-function artworkEdgeAt(img: HTMLImageElement, yFrac: number, side: 'left' | 'right') {
+function artworkEdgeAt(
+  img: HTMLImageElement,
+  yFrac: number,
+  side: 'left' | 'right' | 'mainRight',
+) {
   const edges = artworkEdges(img)
   if (!edges) return null
   const y = Math.max(0, Math.min(edges.height - 1, Math.round(yFrac * (edges.height - 1))))
-  const value = side === 'left' ? edges.left[y] : edges.right[y]
+  const value = side === 'left' ? edges.left[y] : side === 'mainRight' ? edges.mainRight[y] : edges.right[y]
   if (value < 0) return null
   return value / edges.width
 }
@@ -87,7 +116,7 @@ function placeLeaders(chain: HTMLElement) {
     if (photo instanceof HTMLImageElement) {
       const photoBox = photo.getBoundingClientRect()
       const yFrac = (centerY - photoBox.top) / photoBox.height
-      const edge = artworkEdgeAt(photo, yFrac, 'right')
+      const edge = artworkEdgeAt(photo, yFrac, index === 2 ? 'mainRight' : 'right')
       if (edge !== null) start = photoBox.left + edge * photoBox.width
     } else if (main instanceof HTMLElement) {
       start = main.getBoundingClientRect().right
@@ -98,12 +127,31 @@ function placeLeaders(chain: HTMLElement) {
     leader.style.top = `${(centerY - chainBox.top) / scale}px`
   })
 
+  const startFrame = chain.querySelector('.ux-chain-start-frame')
+  const startLeader = chain.querySelector('.ux-leader-link')
+  if (startFrame instanceof HTMLElement && startLeader instanceof HTMLElement) {
+    const startBox = startFrame.getBoundingClientRect()
+    const lineY = (startBox.top + startBox.bottom) / 2
+    let end = chainBox.right
+    if (photo instanceof HTMLImageElement) {
+      const photoBox = photo.getBoundingClientRect()
+      const yFrac = (lineY - photoBox.top) / photoBox.height
+      const edge = artworkEdgeAt(photo, yFrac, 'left')
+      end = edge === null ? photoBox.left : photoBox.left + edge * photoBox.width
+    } else if (main instanceof HTMLElement) {
+      end = main.getBoundingClientRect().left
+    }
+    startLeader.style.left = `${(startBox.right - chainBox.left) / scale}px`
+    startLeader.style.width = `${Math.max(0, end - startBox.right) / scale}px`
+    startLeader.style.top = `${(lineY - chainBox.top) / scale}px`
+  }
+
   const leftThumb = chain.querySelector('.ux-thumb-left')
   const leftLeader = chain.querySelector('.ux-leader-left-reach')
   if (!(leftThumb instanceof HTMLElement) || !(leftLeader instanceof HTMLElement)) return
 
   const leftBox = leftThumb.getBoundingClientRect()
-  const lineY = leftBox.top - 6 * scale
+  const lineY = (leftBox.top + leftBox.bottom) / 2
   let end = chainBox.right
   if (photo instanceof HTMLImageElement) {
     const photoBox = photo.getBoundingClientRect()
@@ -135,9 +183,9 @@ function UxChain({ option, active }: { option: (typeof OPTIONS)[number]; active:
       const rightCard = document.querySelector('#cards .card.how-locked')
       chain.style.transform = 'none'
       chain.style.paddingBottom = '0px'
-      const leftThumb = chain.querySelector('.ux-thumb-left')
-      if (leftThumb instanceof HTMLElement) {
-        const overflow = leftThumb.getBoundingClientRect().bottom - chain.getBoundingClientRect().bottom
+      const leftColumn = chain.querySelector('.ux-chain-robot')
+      if (leftColumn instanceof HTMLElement) {
+        const overflow = leftColumn.getBoundingClientRect().bottom - chain.getBoundingClientRect().bottom
         chain.style.paddingBottom = `${Math.max(0, overflow + 8)}px`
       }
       const chainBox = chain.getBoundingClientRect()
@@ -160,6 +208,8 @@ function UxChain({ option, active }: { option: (typeof OPTIONS)[number]; active:
     window.addEventListener('resize', fit)
     const photo = chain.querySelector('.ux-chain-photo')
     photo?.addEventListener('load', fit)
+    const torso = chain.querySelector('.ux-thumb-left img')
+    torso?.addEventListener('load', fit)
 
     let frame = 0
     const started = performance.now()
@@ -174,6 +224,7 @@ function UxChain({ option, active }: { option: (typeof OPTIONS)[number]; active:
       observer.disconnect()
       window.removeEventListener('resize', fit)
       photo?.removeEventListener('load', fit)
+      torso?.removeEventListener('load', fit)
       panel.style.height = ''
     }
   }, [active, chosen])
@@ -181,9 +232,33 @@ function UxChain({ option, active }: { option: (typeof OPTIONS)[number]; active:
   return (
     <div className="ux-chain" data-chain={option} ref={ref}>
       <div className="ux-chain-robot">
-        <img className="ux-chain-start" src={robotSrc} alt="" />
-        <span className="ux-thumb ux-thumb-left" aria-hidden="true" />
+        <span className="ux-left-frame ux-chain-start-frame">
+          <img className="ux-chain-start" src={robotSrc} alt="" width={4104} height={3889} />
+        </span>
+        <figure className="ux-left-detail">
+          <span className="ux-left-frame ux-thumb-left">
+            <img src={torsoSrc} alt="Nomo’s torso" width={6660} height={3922} loading="lazy" />
+            <svg
+              className="seam-callout"
+              viewBox="0 0 6660 3922"
+              preserveAspectRatio="xMidYMid meet"
+              aria-hidden="true"
+            >
+              <g fill="none" stroke="#6e6e6e" strokeWidth="36" strokeLinecap="round">
+                <line x1="4040" y1="2691" x2="4480" y2="2691" />
+              </g>
+              <g fill="none" stroke="#3a3a3a" strokeWidth="42" strokeLinecap="round" strokeLinejoin="round">
+                <rect x="4560" y="2460" width="168" height="366" rx="84" />
+                <path d="M 4508 2676 L 4508 2844 A 136 126 0 0 0 4780 2844 L 4780 2676" />
+                <line x1="4644" y1="2970" x2="4644" y2="3108" />
+                <line x1="4568" y1="3108" x2="4720" y2="3108" />
+              </g>
+            </svg>
+          </span>
+          <figcaption className="ux-thumb-caption ux-left-caption">{MIC_CAPTION}</figcaption>
+        </figure>
       </div>
+      <span className="ux-leader ux-leader-link-slot" aria-hidden="true" />
       <span className="ux-leader ux-leader-link" aria-hidden="true" />
       {option === 1 ? (
         <img
@@ -212,7 +287,14 @@ function UxChain({ option, active }: { option: (typeof OPTIONS)[number]; active:
             aria-pressed={chosen === index}
             onClick={() => setChosen(index)}
           >
-            <span className="ux-thumb" />
+            {index === 0 ? (
+              <span className="ux-thumb ux-thumb-fade">
+                <img src={assembleEndSrc} alt="" width={3840} height={2160} loading="lazy" />
+                <img className="ux-thumb-lights" src={lightsSrc} alt="" width={3840} height={2160} loading="lazy" />
+              </span>
+            ) : (
+              <span className="ux-thumb" />
+            )}
             <span className="ux-thumb-caption">{caption}</span>
           </button>
         ))}
