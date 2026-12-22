@@ -3,6 +3,7 @@ import { motion, useReducedMotion } from 'framer-motion'
 import { DragReveal } from '../components/DragReveal.tsx'
 import { ProjectStory } from '../components/ProjectStory.tsx'
 import { ScreenBreakdown } from '../components/ScreenBreakdown.tsx'
+import { UxSplitPlaceholder } from '../components/UxSplitPlaceholder.tsx'
 import { DeferredImg, useNearElement } from '../useNear.tsx'
 import {
   howToCenterDelta,
@@ -1047,6 +1048,8 @@ export function Home() {
           />
         </div>
       </section>
+
+      <UxSplitPlaceholder />
 
       <section className="band" id="craft">
         <motion.div className="center narrow" {...rise()}>
