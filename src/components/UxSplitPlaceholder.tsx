@@ -19,8 +19,8 @@ const middleRobotSrc = `${import.meta.env.BASE_URL}ux-chain-middle-robot-v2.jpg`
 const torsoSrc = `${import.meta.env.BASE_URL}nomo-torso-speaker-grille-orig-v1.webp`
 const assembleEndSrc = `${import.meta.env.BASE_URL}page2-assemble-end.jpg`
 const lightsSrc = `${import.meta.env.BASE_URL}page2-lights-on.jpg`
-const MIC_CAPTION =
-  'Built-in microphone collects players’ voices, judges changes in mood and atmosphere from conversation & the volume.'
+const MIC_CAPTION = 'Captures speech content and recognizes volume and emotion'
+const FACE_CAPTION = 'Facial emotion recognition'
 
 type EdgeCache = {
   width: number
@@ -232,28 +232,15 @@ function UxChain({ option, active }: { option: (typeof OPTIONS)[number]; active:
   return (
     <div className="ux-chain" data-chain={option} ref={ref}>
       <div className="ux-chain-robot">
-        <span className="ux-left-frame ux-chain-start-frame">
-          <img className="ux-chain-start" src={robotSrc} alt="" width={5754} height={4646} />
-        </span>
+        <figure className="ux-left-detail">
+          <span className="ux-left-frame ux-chain-start-frame">
+            <img className="ux-chain-start" src={robotSrc} alt="" width={5754} height={4646} />
+          </span>
+          <figcaption className="ux-thumb-caption ux-left-caption">{FACE_CAPTION}</figcaption>
+        </figure>
         <figure className="ux-left-detail">
           <span className="ux-left-frame ux-thumb-left">
             <img src={torsoSrc} alt="Nomo’s torso" width={6660} height={3922} loading="lazy" />
-            <svg
-              className="seam-callout"
-              viewBox="0 0 6660 3922"
-              preserveAspectRatio="xMidYMid meet"
-              aria-hidden="true"
-            >
-              <g fill="none" stroke="#6e6e6e" strokeWidth="36" strokeLinecap="round">
-                <line x1="4040" y1="2691" x2="4480" y2="2691" />
-              </g>
-              <g fill="none" stroke="#3a3a3a" strokeWidth="42" strokeLinecap="round" strokeLinejoin="round">
-                <rect x="4560" y="2460" width="168" height="366" rx="84" />
-                <path d="M 4508 2676 L 4508 2844 A 136 126 0 0 0 4780 2844 L 4780 2676" />
-                <line x1="4644" y1="2970" x2="4644" y2="3108" />
-                <line x1="4568" y1="3108" x2="4720" y2="3108" />
-              </g>
-            </svg>
           </span>
           <figcaption className="ux-thumb-caption ux-left-caption">{MIC_CAPTION}</figcaption>
         </figure>
