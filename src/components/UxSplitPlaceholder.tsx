@@ -99,8 +99,11 @@ function UxChain({ option, active }: { option: (typeof OPTIONS)[number]; active:
       <div className="ux-chain-side" aria-hidden="true">
         {option === 1 ? (
           <>
+            <span className="ux-leader ux-leader-slot" />
             <span className="ux-thumb" />
+            <span className="ux-leader ux-leader-slot" />
             <span className="ux-thumb" />
+            <span className="ux-leader ux-leader-slot" />
             <span className="ux-thumb" />
             <span className="ux-leader ux-leader-reach" />
             <span className="ux-leader ux-leader-reach" />

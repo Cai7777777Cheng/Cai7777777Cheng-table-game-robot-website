@@ -1420,9 +1420,8 @@ a { color: inherit; text-decoration: none; }
   row-gap: 0.7rem;
 }
 
-.ux-chain[data-chain="1"] .ux-chain-side {
-  grid-template-columns: 7.6rem;
-  column-gap: 0;
+.ux-leader-slot {
+  visibility: hidden;
 }
 
 .ux-leader-reach {
