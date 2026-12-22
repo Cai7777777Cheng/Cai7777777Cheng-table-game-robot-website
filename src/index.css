@@ -1423,7 +1423,7 @@ a { color: inherit; text-decoration: none; }
 .ux-leader {
   display: block;
   height: 0;
-  border-top: 2px dotted #b5b5b5;
+  border-top: 1px dotted #b5b5b5;
 }
 
 .ux-thumb {
