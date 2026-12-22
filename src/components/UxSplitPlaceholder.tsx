@@ -1,4 +1,5 @@
 import { useLayoutEffect, useRef, useState } from 'react'
+import { DeferredImg } from '../useNear.tsx'
 
 const OPTIONS = [1, 2, 3] as const
 
@@ -38,11 +39,12 @@ function artworkEdges(img: HTMLImageElement): EdgeCache | null {
   if (cached) return cached
 
   const canvas = document.createElement('canvas')
-  canvas.width = img.naturalWidth
-  canvas.height = img.naturalHeight
+  const scale = Math.min(1, 1200 / Math.max(img.naturalWidth, img.naturalHeight))
+  canvas.width = Math.max(1, Math.round(img.naturalWidth * scale))
+  canvas.height = Math.max(1, Math.round(img.naturalHeight * scale))
   const ctx = canvas.getContext('2d', { willReadFrequently: true })
   if (!ctx) return null
-  ctx.drawImage(img, 0, 0)
+  ctx.drawImage(img, 0, 0, canvas.width, canvas.height)
   const { data, width, height } = ctx.getImageData(0, 0, canvas.width, canvas.height)
   const left = new Int16Array(height)
   const right = new Int16Array(height)
@@ -69,7 +71,7 @@ function artworkEdges(img: HTMLImageElement): EdgeCache | null {
         }
       } else if (inMain && !mainClosed) {
         gap += 1
-        if (gap > 36) mainClosed = true
+        if (gap > Math.max(2, 36 * scale)) mainClosed = true
       }
     }
   }
@@ -234,27 +236,35 @@ function UxChain({ option, active }: { option: (typeof OPTIONS)[number]; active:
       <div className="ux-chain-robot">
         <figure className="ux-left-detail">
           <span className="ux-left-frame ux-chain-start-frame">
-            <img className="ux-chain-start" src={robotSrc} alt="" width={5754} height={4646} />
+            {active ? (
+              <DeferredImg className="ux-chain-start" src={robotSrc} alt="" width={5754} height={4646} fetchPriority="low" />
+            ) : (
+              <img className="ux-chain-start" alt="" width={5754} height={4646} />
+            )}
           </span>
           <figcaption className="ux-thumb-caption ux-left-caption">{FACE_CAPTION}</figcaption>
         </figure>
         <figure className="ux-left-detail">
           <span className="ux-left-frame ux-thumb-left">
-            <img src={torsoSrc} alt="Nomo’s torso" width={6660} height={3922} loading="lazy" />
+            {active ? (
+              <DeferredImg src={torsoSrc} alt="Nomo’s torso" width={6660} height={3922} fetchPriority="low" />
+            ) : (
+              <img alt="" width={6660} height={3922} />
+            )}
           </span>
           <figcaption className="ux-thumb-caption ux-left-caption">{MIC_CAPTION}</figcaption>
         </figure>
       </div>
       <span className="ux-leader ux-leader-link-slot" aria-hidden="true" />
       <span className="ux-leader ux-leader-link" aria-hidden="true" />
-      {option === 1 ? (
-        <img
+      {option === 1 && active ? (
+        <DeferredImg
           className="ux-chain-photo"
           src={middleRobotSrc}
           alt=""
           width={3902}
           height={3889}
-          loading="lazy"
+          fetchPriority="low"
         />
       ) : (
         <span className="ux-chain-main" aria-hidden="true" />
@@ -276,8 +286,12 @@ function UxChain({ option, active }: { option: (typeof OPTIONS)[number]; active:
           >
             {index === 0 ? (
               <span className="ux-thumb ux-thumb-fade">
-                <img src={assembleEndSrc} alt="" width={3840} height={2160} loading="lazy" />
-                <img className="ux-thumb-lights" src={lightsSrc} alt="" width={3840} height={2160} loading="lazy" />
+                {active ? (
+                  <>
+                    <DeferredImg src={assembleEndSrc} alt="" width={3840} height={2160} fetchPriority="low" />
+                    <DeferredImg className="ux-thumb-lights" src={lightsSrc} alt="" width={3840} height={2160} fetchPriority="low" />
+                  </>
+                ) : null}
               </span>
             ) : (
               <span className="ux-thumb" />
