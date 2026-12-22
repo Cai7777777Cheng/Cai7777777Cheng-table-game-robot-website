@@ -111,8 +111,8 @@ const howLeftSrc = `${import.meta.env.BASE_URL}how-to-use-nomo-left.mp4`
 const howLeftPosterSrc = `${import.meta.env.BASE_URL}how-to-use-nomo-left-poster.jpg`
 const howRightSrc = `${import.meta.env.BASE_URL}how-to-use-nomo-right-v1.jpg`
 // Seam stills: bump the filename here when a new still ships (v4 / torso v3).
-const lowerSeamSrc = `${import.meta.env.BASE_URL}nomo-lower-speaker-fray-v72.webp`
-const torsoSeamSrc = `${import.meta.env.BASE_URL}nomo-torso-speaker-grille-fray-v69.webp`
+const lowerSeamSrc = `${import.meta.env.BASE_URL}nomo-lower-speaker-orig-v1.webp`
+const torsoSeamSrc = `${import.meta.env.BASE_URL}nomo-torso-speaker-grille-orig-v1.webp`
 const speakerDetailSrc = `${import.meta.env.BASE_URL}nomo-speaker-detail-v1.webp`
 const hapticNextSrc = `${import.meta.env.BASE_URL}haptic-link-next-v1.jpg`
 
