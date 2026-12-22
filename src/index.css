@@ -1405,7 +1405,7 @@ a { color: inherit; text-decoration: none; }
 .ux-chain-photo {
   display: block;
   width: 18rem;
-  height: calc(18rem * 3889 / 3510);
+  height: calc(18rem * 3889 / 3902);
   object-fit: contain;
   background: transparent;
 }
