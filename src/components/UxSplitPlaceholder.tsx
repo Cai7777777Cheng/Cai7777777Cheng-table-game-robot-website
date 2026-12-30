@@ -1,4 +1,5 @@
-import { useLayoutEffect, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { useNearElement } from '../useNear.tsx'
 
 const OPTIONS = [1, 2, 3] as const
 
@@ -19,6 +20,7 @@ const middleRobotSrc = `${import.meta.env.BASE_URL}ux-chain-middle-robot-v2.jpg`
 const torsoSrc = `${import.meta.env.BASE_URL}nomo-torso-speaker-grille-orig-v1.webp`
 const assembleEndSrc = `${import.meta.env.BASE_URL}page2-assemble-end.jpg`
 const lightsSrc = `${import.meta.env.BASE_URL}page2-lights-on.jpg`
+const expressionSrc = `${import.meta.env.BASE_URL}robot-expression-changes-v1.mp4`
 const MIC_CAPTION = 'Captures speech content and recognizes volume and emotion'
 const FACE_CAPTION = 'Facial emotion recognition'
 
@@ -168,6 +170,59 @@ function placeLeaders(chain: HTMLElement) {
   leftLeader.style.top = `${(lineY - chainBox.top) / scale}px`
 }
 
+function ExpressionThumb() {
+  const frameRef = useRef<HTMLSpanElement>(null)
+  const videoRef = useRef<HTMLVideoElement>(null)
+  const near = useNearElement(frameRef, '240px 0px')
+
+  useEffect(() => {
+    const frame = frameRef.current
+    const video = videoRef.current
+    if (!frame || !video || !near) return
+
+    video.muted = true
+    video.defaultMuted = true
+    video.playsInline = true
+
+    const play = () => {
+      void video.play().catch(() => {})
+    }
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((entry) => entry.isIntersecting)) play()
+        else video.pause()
+      },
+      { threshold: 0.01 },
+    )
+    observer.observe(frame)
+    video.addEventListener('canplay', play)
+    play()
+
+    return () => {
+      observer.disconnect()
+      video.removeEventListener('canplay', play)
+    }
+  }, [near])
+
+  return (
+    <span className="ux-thumb ux-thumb-expression" ref={frameRef}>
+      <video
+        ref={videoRef}
+        src={near ? expressionSrc : undefined}
+        muted
+        loop
+        autoPlay
+        playsInline
+        preload={near ? 'auto' : 'none'}
+        width={1848}
+        height={1144}
+        aria-hidden="true"
+      />
+    </span>
+  )
+}
+
 function UxChain({ option, active }: { option: (typeof OPTIONS)[number]; active: boolean }) {
   const ref = useRef<HTMLDivElement>(null)
   const [chosen, setChosen] = useState<number | null>(null)
@@ -279,6 +334,8 @@ function UxChain({ option, active }: { option: (typeof OPTIONS)[number]; active:
                 <img src={assembleEndSrc} alt="" width={3840} height={2160} loading="lazy" />
                 <img className="ux-thumb-lights" src={lightsSrc} alt="" width={3840} height={2160} loading="lazy" />
               </span>
+            ) : index === 1 ? (
+              <ExpressionThumb />
             ) : (
               <span className="ux-thumb" />
             )}

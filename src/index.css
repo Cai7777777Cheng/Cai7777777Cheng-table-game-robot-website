@@ -1504,6 +1504,21 @@ a { color: inherit; text-decoration: none; }
   transition: width 220ms ease, height 220ms ease, filter 220ms ease, opacity 220ms ease;
 }
 
+.ux-thumb-expression {
+  position: relative;
+  overflow: hidden;
+  background: #afa57f;
+}
+
+.ux-thumb-expression video {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  object-position: center;
+  background: #afa57f;
+}
+
 .ux-thumb-fade {
   position: relative;
   overflow: hidden;
