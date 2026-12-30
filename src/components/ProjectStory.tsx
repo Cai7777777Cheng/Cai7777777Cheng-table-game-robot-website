@@ -119,6 +119,9 @@ export function ProjectStory() {
           <motion.p className="story-label" {...rise()}>
             Challenge
           </motion.p>
+          <motion.p className="story-body" {...rise(0.04)}>
+            Circana’s March 2025 survey found that only a quarter of adults who bought Pokémon cards for themselves actually play the game; most collect, display, or resell them.
+          </motion.p>
           <motion.p className="story-body" {...rise(0.05)}>
             The tabletop community has a social problem too. At Pokémon gyms, many people are unwilling to form a play group or team with strangers.
           </motion.p>
