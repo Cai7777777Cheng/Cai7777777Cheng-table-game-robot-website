@@ -226,6 +226,7 @@ function ExpressionThumb() {
 function UxChain({ option, active }: { option: (typeof OPTIONS)[number]; active: boolean }) {
   const ref = useRef<HTMLDivElement>(null)
   const [chosen, setChosen] = useState<number | null>(null)
+  const placeholder = option !== 1
 
   useLayoutEffect(() => {
     if (!active) return
@@ -287,18 +288,27 @@ function UxChain({ option, active }: { option: (typeof OPTIONS)[number]; active:
   return (
     <div className="ux-chain" data-chain={option} ref={ref}>
       <div className="ux-chain-robot">
-        <figure className="ux-left-detail">
-          <span className="ux-left-frame ux-chain-start-frame">
-            <img className="ux-chain-start" src={robotSrc} alt="" width={5754} height={4646} />
-          </span>
-          <figcaption className="ux-thumb-caption ux-left-caption">{FACE_CAPTION}</figcaption>
-        </figure>
-        <figure className="ux-left-detail">
-          <span className="ux-left-frame ux-thumb-left">
-            <img src={torsoSrc} alt="Nomo’s torso" width={6660} height={3922} loading="lazy" />
-          </span>
-          <figcaption className="ux-thumb-caption ux-left-caption">{MIC_CAPTION}</figcaption>
-        </figure>
+        {placeholder ? (
+          <>
+            <span className="ux-left-frame ux-chain-start-frame ux-side-placeholder" aria-hidden="true" />
+            <span className="ux-left-frame ux-thumb-left ux-side-placeholder" aria-hidden="true" />
+          </>
+        ) : (
+          <>
+            <figure className="ux-left-detail">
+              <span className="ux-left-frame ux-chain-start-frame">
+                <img className="ux-chain-start" src={robotSrc} alt="" width={5754} height={4646} />
+              </span>
+              <figcaption className="ux-thumb-caption ux-left-caption">{FACE_CAPTION}</figcaption>
+            </figure>
+            <figure className="ux-left-detail">
+              <span className="ux-left-frame ux-thumb-left">
+                <img src={torsoSrc} alt="Nomo’s torso" width={6660} height={3922} loading="lazy" />
+              </span>
+              <figcaption className="ux-thumb-caption ux-left-caption">{MIC_CAPTION}</figcaption>
+            </figure>
+          </>
+        )}
       </div>
       <span className="ux-leader ux-leader-link-slot" aria-hidden="true" />
       <span className="ux-leader ux-leader-link" aria-hidden="true" />
@@ -315,33 +325,39 @@ function UxChain({ option, active }: { option: (typeof OPTIONS)[number]; active:
         <span className="ux-chain-main" aria-hidden="true" />
       )}
       <div className={chosen === null ? 'ux-chain-side' : 'ux-chain-side has-choice'}>
-        {THUMB_CAPTIONS.map((caption, index) => (
-          <button
-            key={caption}
-            type="button"
-            className={
-              chosen === null
-                ? 'ux-thumb-choice'
-                : chosen === index
-                  ? 'ux-thumb-choice is-on'
-                  : 'ux-thumb-choice is-dim'
-            }
-            aria-pressed={chosen === index}
-            onClick={() => setChosen(index)}
-          >
-            {index === 0 ? (
-              <span className="ux-thumb ux-thumb-fade">
-                <img src={assembleEndSrc} alt="" width={3840} height={2160} loading="lazy" />
-                <img className="ux-thumb-lights" src={lightsSrc} alt="" width={3840} height={2160} loading="lazy" />
+        {placeholder
+          ? THUMB_CAPTIONS.map((caption) => (
+              <span key={caption} className="ux-thumb-choice" aria-hidden="true">
+                <span className="ux-thumb ux-side-placeholder" />
               </span>
-            ) : index === 1 ? (
-              <ExpressionThumb />
-            ) : (
-              <span className="ux-thumb" />
-            )}
-            <span className="ux-thumb-caption">{caption}</span>
-          </button>
-        ))}
+            ))
+          : THUMB_CAPTIONS.map((caption, index) => (
+              <button
+                key={caption}
+                type="button"
+                className={
+                  chosen === null
+                    ? 'ux-thumb-choice'
+                    : chosen === index
+                      ? 'ux-thumb-choice is-on'
+                      : 'ux-thumb-choice is-dim'
+                }
+                aria-pressed={chosen === index}
+                onClick={() => setChosen(index)}
+              >
+                {index === 0 ? (
+                  <span className="ux-thumb ux-thumb-fade">
+                    <img src={assembleEndSrc} alt="" width={3840} height={2160} loading="lazy" />
+                    <img className="ux-thumb-lights" src={lightsSrc} alt="" width={3840} height={2160} loading="lazy" />
+                  </span>
+                ) : index === 1 ? (
+                  <ExpressionThumb />
+                ) : (
+                  <span className="ux-thumb" />
+                )}
+                <span className="ux-thumb-caption">{caption}</span>
+              </button>
+            ))}
         <span className="ux-leader ux-leader-slot" aria-hidden="true" />
         <span className="ux-leader ux-leader-slot" aria-hidden="true" />
         <span className="ux-leader ux-leader-slot" aria-hidden="true" />
