@@ -4,7 +4,7 @@ import { DragReveal } from '../components/DragReveal.tsx'
 import { ProjectStory } from '../components/ProjectStory.tsx'
 import { ScreenBreakdown } from '../components/ScreenBreakdown.tsx'
 import { UxSplitPlaceholder } from '../components/UxSplitPlaceholder.tsx'
-import { DeferredImg, useNearElement } from '../useNear.tsx'
+import { DeferredImg, IMAGE_PLACEHOLDER, useAfterVisibleImages, useNearElement, useQueuedSrc } from '../useNear.tsx'
 import {
   howToCenterDelta,
   howToViewportHeight,
@@ -371,6 +371,8 @@ const HowToClip = memo(function HowToClip() {
   }, [])
 
   const clipReady = useWarmVideoWhenNear(rootRef)
+  const queuedPoster = useQueuedSrc(posterRef, howPosterSrc, clipReady)
+  const videoReady = useAfterVisibleImages(clipReady)
 
   return (
     <article
@@ -400,17 +402,17 @@ const HowToClip = memo(function HowToClip() {
         showHowStill()
       }}
     >
-      <img ref={posterRef} className="how-still on" src={clipReady ? howPosterSrc : undefined} alt="" />
+      <img ref={posterRef} className="how-still on" src={queuedPoster ?? IMAGE_PLACEHOLDER} alt="" decoding="async" />
       <video
         ref={videoRef}
-        src={clipReady ? howClipSrc : undefined}
+        src={videoReady ? howClipSrc : undefined}
         muted
         playsInline
         controls={false}
         controlsList="nodownload nofullscreen noremoteplayback"
         disablePictureInPicture
         disableRemotePlayback
-        preload={clipReady ? 'auto' : 'none'}
+        preload={videoReady ? 'metadata' : 'none'}
         width={1440}
         height={1080}
         aria-hidden="true"
@@ -615,6 +617,8 @@ const HowToLeftClip = memo(function HowToLeftClip() {
   }, [])
 
   const clipReady = useWarmVideoWhenNear(rootRef)
+  const queuedPoster = useQueuedSrc(posterRef, howLeftPosterSrc, clipReady)
+  const videoReady = useAfterVisibleImages(clipReady)
 
   return (
     <article
@@ -644,17 +648,17 @@ const HowToLeftClip = memo(function HowToLeftClip() {
         showLastFrame()
       }}
     >
-      <img ref={posterRef} className="how-still on" src={clipReady ? howLeftPosterSrc : undefined} alt="" />
+      <img ref={posterRef} className="how-still on" src={queuedPoster ?? IMAGE_PLACEHOLDER} alt="" decoding="async" />
       <video
         ref={videoRef}
-        src={clipReady ? howLeftSrc : undefined}
+        src={videoReady ? howLeftSrc : undefined}
         muted
         playsInline
         controls={false}
         controlsList="nodownload nofullscreen noremoteplayback"
         disablePictureInPicture
         disableRemotePlayback
-        preload={clipReady ? 'auto' : 'none'}
+        preload={videoReady ? 'metadata' : 'none'}
         width={1920}
         height={1080}
         aria-hidden="true"
@@ -688,6 +692,8 @@ export function Home() {
   const videoRef = useRef<HTMLVideoElement>(null)
   const lightsRef = useRef<HTMLImageElement>(null)
   const assembleReady = useNearElement(page2Ref, '120% 0px')
+  const queuedLights = useQueuedSrc(lightsRef, lightsSrc, assembleReady)
+  const assembleVideoReady = useAfterVisibleImages(assembleReady)
   const cardsRef = useRef<HTMLElement>(null)
   useHowToCenterIntro(cardsRef, reduceMotion)
   useEffect(() => {
@@ -888,7 +894,7 @@ export function Home() {
       if (warmed || cancelled) return
       warmed = true
       if (video.preload !== 'auto') {
-        video.preload = 'auto'
+        video.preload = 'metadata'
       }
       onScroll()
     }
@@ -1005,11 +1011,11 @@ export function Home() {
           <video
             ref={videoRef}
             className="page2-video"
-            src={assembleReady ? assembleSrc : undefined}
+            src={assembleVideoReady ? assembleSrc : undefined}
             poster={assembleReady ? (reduceMotion ? assembleEnd : assemblePoster) : undefined}
             muted
             playsInline
-            preload={assembleReady ? 'auto' : 'none'}
+            preload={assembleVideoReady ? 'metadata' : 'none'}
             width={2560}
             height={1440}
             aria-label="Nomo assembling on the table: the body, then the neck, then the wraparound screen"
@@ -1017,7 +1023,7 @@ export function Home() {
           <img
             ref={lightsRef}
             className="page2-lights"
-            src={assembleReady ? lightsSrc : undefined}
+            src={queuedLights ?? IMAGE_PLACEHOLDER}
             alt=""
             width={3840}
             height={2160}

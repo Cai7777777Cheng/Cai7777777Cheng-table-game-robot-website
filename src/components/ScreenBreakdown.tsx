@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { DeferredImg } from '../useNear.tsx'
+import { DeferredImg, useAfterVisibleImages } from '../useNear.tsx'
 
 const diagramSrc = `${import.meta.env.BASE_URL}ux-breakdown-v2.jpg`
 const demoVideoSrc = `${import.meta.env.BASE_URL}wraparound-screen-content-generation-faststart.mp4`
@@ -10,6 +10,7 @@ export function ScreenBreakdown({ id }: { id?: string }) {
   const sectionRef = useRef<HTMLElement>(null)
   const videoRef = useRef<HTMLVideoElement>(null)
   const [demoReady, setDemoReady] = useState(false)
+  const demoVideoReady = useAfterVisibleImages(demoReady)
 
   useEffect(() => {
     const root = sectionRef.current
@@ -42,11 +43,11 @@ export function ScreenBreakdown({ id }: { id?: string }) {
         <video
           ref={videoRef}
           className="ux-demo"
-          src={demoReady ? demoVideoSrc : undefined}
+          src={demoVideoReady ? demoVideoSrc : undefined}
           poster={demoReady ? demoPosterSrc : undefined}
           controls
           playsInline
-          preload={demoReady ? 'metadata' : 'none'}
+          preload={demoVideoReady ? 'metadata' : 'none'}
           width={1920}
           height={1080}
         />
