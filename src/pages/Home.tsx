@@ -113,7 +113,7 @@ const howLeftPosterSrc = `${import.meta.env.BASE_URL}how-to-use-nomo-left-poster
 const howRightSrc = `${import.meta.env.BASE_URL}how-to-use-nomo-right-v1.jpg`
 // Seam stills: bump the filename here when a new still ships (v4 / torso v3).
 const lowerSeamSrc = `${import.meta.env.BASE_URL}nomo-lower-speaker-orig-v1.webp`
-const speakerDetailSrc = `${import.meta.env.BASE_URL}nomo-speaker-detail-v1.webp`
+const speakerDetailSrc = `${import.meta.env.BASE_URL}nomo-speaker-detail-v2.jpg`
 const hapticNextSrc = `${import.meta.env.BASE_URL}haptic-link-next-v1.jpg`
 
 let howSample: HTMLCanvasElement | null = null
@@ -1089,26 +1089,26 @@ export function Home() {
       </section>
 
       <section className="lower-seam" aria-label="Nomo speaker">
-        <div className="lower-seam-frame" style={{ aspectRatio: '8879 / 5229' }}>
+        <div className="lower-seam-frame" style={{ aspectRatio: '5248 / 2970' }}>
           <DeferredImg
             src={speakerDetailSrc}
             alt="Nomo’s neck, with two speaker grilles in the recess"
-            width={8879}
-            height={5229}
+            width={5248}
+            height={2970}
             fetchPriority="low"
           />
           <motion.svg
             className="seam-callout"
-            viewBox="0 0 8879 5229"
+            viewBox="0 0 5248 2970"
             preserveAspectRatio="xMidYMid meet"
             aria-hidden="true"
             {...rise()}
           >
-            <g fill="none" stroke="#6e6e6e" strokeWidth="8.5" strokeLinecap="round">
-              <line x1="6198" y1="2524" x2="6198" y2="3408" />
+            <g fill="none" stroke="#6e6e6e" strokeWidth="5.02" strokeLinecap="round">
+              <line x1="3706" y1="1468" x2="3706" y2="1990.5" />
             </g>
             <g
-              transform="translate(5872.4 3439.5) scale(1.48)"
+              transform="translate(3513.6 2009.1) scale(0.8748)"
               fill="none"
               stroke="#3a3a3a"
               strokeWidth="13.72"
