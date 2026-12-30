@@ -24,7 +24,7 @@ const expressionSrc = `${import.meta.env.BASE_URL}robot-expression-changes-v2.mp
 const faceCloseupSrc = `${import.meta.env.BASE_URL}ux-chain-face-closeup-v1.jpg`
 const MIC_CAPTION = 'Captures speech content and recognizes volume and emotion'
 const FACE_CAPTION = 'Facial emotion recognition'
-const EXPRESSION_LEADER_Y = 0.76
+const EXPRESSION_LEADER_Y = 0.66
 
 type SideChoice = { side: 'left' | 'right'; index: number }
 
