@@ -163,10 +163,10 @@ export function ProjectStory() {
             width={2916}
             height={3240}
           />
-          <p className="story-source">Source: Asmodee × Censuswide, July 2025</p>
+          <p className="story-source">Source: Deloitte Digital Consumer Trends, 2024</p>
           <div className="stat-photo-copy">
-            <p className="stat-num">64%</p>
-            <p className="stat-line">of veteran players choose to try UNO online rather than keep organizing offline games.</p>
+            <p className="stat-num">74%</p>
+            <p className="stat-line">of Gen Z think in-person experiences are more important than digital ones.</p>
           </div>
         </figure>
         <div className="story-pane story-copy">
