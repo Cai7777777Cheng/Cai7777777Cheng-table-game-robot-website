@@ -86,6 +86,7 @@ export function ProjectStory() {
             width={2572}
             height={2858}
           />
+          <p className="story-source">Source: Financial Models Lab, Board Game Cafe Financial Model</p>
           <div className="stat-photo-copy">
             <p className="stat-num">65%</p>
             <p className="stat-line stat-two">
