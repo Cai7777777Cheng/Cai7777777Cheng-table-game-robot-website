@@ -24,7 +24,7 @@ const expressionSrc = `${import.meta.env.BASE_URL}robot-expression-changes-v2.mp
 const faceCloseupSrc = `${import.meta.env.BASE_URL}ux-chain-face-closeup-v1.jpg`
 const MIC_CAPTION = 'Captures speech content and recognizes volume and emotion'
 const FACE_CAPTION = 'Facial emotion recognition'
-const EXPRESSION_LEADER_Y = 0.545
+const EXPRESSION_LEADER_Y = 0.76
 
 type SideChoice = { side: 'left' | 'right'; index: number }
 
@@ -122,7 +122,7 @@ function placeLeaders(chain: HTMLElement) {
     if (photo instanceof HTMLImageElement) {
       const photoBox = photo.getBoundingClientRect()
       if (index === 1 && chain.dataset.expressionSelected === 'true') {
-        centerY = photoBox.top + photoBox.height * EXPRESSION_LEADER_Y
+        centerY = thumb.top + thumb.height * EXPRESSION_LEADER_Y
       }
       const yFrac = (centerY - photoBox.top) / photoBox.height
       const edge = artworkEdgeAt(photo, yFrac, index === 2 ? 'mainRight' : 'right')
