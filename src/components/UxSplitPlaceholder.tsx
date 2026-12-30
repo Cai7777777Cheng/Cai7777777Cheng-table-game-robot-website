@@ -20,7 +20,7 @@ const middleRobotSrc = `${import.meta.env.BASE_URL}ux-chain-middle-robot-v2.jpg`
 const torsoSrc = `${import.meta.env.BASE_URL}nomo-torso-speaker-grille-orig-v1.webp`
 const assembleEndSrc = `${import.meta.env.BASE_URL}page2-assemble-end.jpg`
 const lightsSrc = `${import.meta.env.BASE_URL}page2-lights-on.jpg`
-const expressionSrc = `${import.meta.env.BASE_URL}robot-expression-changes-v1.mp4`
+const expressionSrc = `${import.meta.env.BASE_URL}robot-expression-changes-v2.mp4`
 const MIC_CAPTION = 'Captures speech content and recognizes volume and emotion'
 const FACE_CAPTION = 'Facial emotion recognition'
 

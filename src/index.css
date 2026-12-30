@@ -1507,7 +1507,7 @@ a { color: inherit; text-decoration: none; }
 .ux-thumb-expression {
   position: relative;
   overflow: hidden;
-  background: #afa57f;
+  background: #bbb189;
 }
 
 .ux-thumb-expression video {
@@ -1516,7 +1516,7 @@ a { color: inherit; text-decoration: none; }
   height: 100%;
   object-fit: contain;
   object-position: center;
-  background: #afa57f;
+  background: #bbb189;
 }
 
 .ux-thumb-fade {
