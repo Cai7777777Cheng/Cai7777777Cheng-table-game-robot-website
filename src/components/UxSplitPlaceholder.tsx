@@ -499,7 +499,7 @@ function UxChain({ option, active }: { option: (typeof OPTIONS)[number]; active:
               <button
                 key={caption}
                 type="button"
-                className={rightClass(index)}
+                className={index === 1 ? `${rightClass(index)} ux-expression-choice` : rightClass(index)}
                 aria-pressed={chosen === index}
                 onClick={() => setChosen(index)}
               >
