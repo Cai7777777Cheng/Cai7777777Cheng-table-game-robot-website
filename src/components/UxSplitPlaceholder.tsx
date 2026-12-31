@@ -222,7 +222,11 @@ function placeMergedLeftLeader(
   }
   if (micIcon instanceof HTMLElement) {
     const micBox = micIcon.getBoundingClientRect()
-    micIcon.style.left = `${(leftBox.right + iconGap - chainBox.left) / scale}px`
+    const faceBox = faceIcon instanceof HTMLElement ? faceIcon.getBoundingClientRect() : null
+    const micLeft = faceBox
+      ? (faceBox.left + faceBox.right) / 2 - micBox.width / 2
+      : leftBox.right + iconGap
+    micIcon.style.left = `${(micLeft - chainBox.left) / scale}px`
     micIcon.style.top = `${(lowerY - micBox.height / 2 - chainBox.top) / scale}px`
   }
   const faceRight = faceIcon instanceof HTMLElement ? faceIcon.getBoundingClientRect().right : startBox.right
