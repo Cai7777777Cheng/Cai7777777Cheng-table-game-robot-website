@@ -1413,7 +1413,7 @@ a { color: inherit; text-decoration: none; }
   cursor: default;
 }
 
-.ux-chain-robot.is-idle .ux-left-frame,
+.ux-chain:not([data-chain='1']) .ux-chain-robot.is-idle .ux-left-frame,
 .ux-chain-robot.has-choice .ux-left-choice.is-dim .ux-left-frame {
   width: 5.99rem;
   filter: blur(2.6px);
@@ -1462,7 +1462,7 @@ a { color: inherit; text-decoration: none; }
   height: calc(7.4rem * 4646 / 4213);
 }
 
-.ux-chain-robot.is-idle .ux-chain-start-frame,
+.ux-chain:not([data-chain='1']) .ux-chain-robot.is-idle .ux-chain-start-frame,
 .ux-chain-robot.has-choice .ux-left-choice.is-dim .ux-chain-start-frame {
   height: calc(5.99rem * 4646 / 4213);
 }
@@ -1496,7 +1496,7 @@ a { color: inherit; text-decoration: none; }
   height: calc(7.4rem * 2224 / 3400);
 }
 
-.ux-chain-robot.is-idle .ux-thumb-left,
+.ux-chain:not([data-chain='1']) .ux-chain-robot.is-idle .ux-thumb-left,
 .ux-chain-robot.has-choice .ux-left-choice.is-dim .ux-thumb-left {
   height: calc(5.99rem * 2224 / 3400);
 }
