@@ -1563,8 +1563,8 @@ a { color: inherit; text-decoration: none; }
   height: calc(18rem * 3889 / 3902);
   object-fit: contain;
   background: transparent;
-  /* Move the robot so its leftmost artwork meets the annotated target. */
-  transform: translateX(3.15rem);
+  /* Move the screen's left edge onto the blue-line target at screen height. */
+  transform: translateX(3.83rem);
 }
 
 .ux-merge-icon {
