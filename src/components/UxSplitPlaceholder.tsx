@@ -296,8 +296,6 @@ function FaceScanIcon() {
         <circle cx="32" cy="30" r="11.5" />
         <path d="M21.5 46.5c3.4-5.2 17.6-5.2 21 0" />
       </g>
-      <circle cx="27.6" cy="29.2" r="1.35" fill="currentColor" />
-      <circle cx="36.4" cy="29.2" r="1.35" fill="currentColor" />
     </svg>
   )
 }
