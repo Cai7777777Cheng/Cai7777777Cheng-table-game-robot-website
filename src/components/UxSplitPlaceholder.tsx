@@ -18,7 +18,7 @@ const THUMB_CAPTIONS = [
 const robotSrc = `${import.meta.env.BASE_URL}ux-chain-top-left-v1.jpg`
 const middleRobotSrc = `${import.meta.env.BASE_URL}ux-chain-middle-robot-v2.jpg`
 const torsoSrc = `${import.meta.env.BASE_URL}nomo-torso-speaker-grille-orig-v1.webp`
-const soundFieldSrc = `${import.meta.env.BASE_URL}ux-left-sound-field-v1.jpg`
+const soundFieldSrc = `${import.meta.env.BASE_URL}ux-left-sound-field-v2.jpg`
 const assembleEndSrc = `${import.meta.env.BASE_URL}page2-assemble-end.jpg`
 const lightsSrc = `${import.meta.env.BASE_URL}page2-lights-on.jpg`
 const expressionSrc = `${import.meta.env.BASE_URL}robot-expression-changes-v2.mp4`
@@ -309,56 +309,10 @@ function ExpressionThumb() {
 
 function UxChain({ option, active }: { option: (typeof OPTIONS)[number]; active: boolean }) {
   const ref = useRef<HTMLDivElement>(null)
-  const startFrameRef = useRef<HTMLSpanElement>(null)
   const [chosen, setChosen] = useState<number | null>(null)
   const [faceCloseup, setFaceCloseup] = useState(false)
+  const [soundField, setSoundField] = useState(false)
   const placeholder = option !== 1
-
-  useEffect(() => {
-    setFaceCloseup(false)
-    if (option !== 1 || !active) return
-
-    const frame = startFrameRef.current
-    const photo = frame?.querySelector('img')
-    if (!frame || !(photo instanceof HTMLImageElement)) return
-
-    let timer = 0
-    let shown = false
-
-    const clearTimer = () => {
-      window.clearInterval(timer)
-      timer = 0
-    }
-
-    const startTimer = () => {
-      if (!shown || timer || !photo.complete || photo.naturalWidth === 0) return
-      timer = window.setInterval(() => {
-        setFaceCloseup((current) => !current)
-      }, 800)
-    }
-
-    const observer = new IntersectionObserver(
-      (entries) => {
-        shown = entries.some((entry) => entry.isIntersecting)
-        if (!shown) {
-          clearTimer()
-          setFaceCloseup(false)
-          return
-        }
-        startTimer()
-      },
-      { threshold: 0.35 },
-    )
-
-    observer.observe(frame)
-    photo.addEventListener('load', startTimer)
-
-    return () => {
-      observer.disconnect()
-      photo.removeEventListener('load', startTimer)
-      clearTimer()
-    }
-  }, [option, active])
 
   useLayoutEffect(() => {
     if (!active) return
@@ -443,8 +397,13 @@ function UxChain({ option, active }: { option: (typeof OPTIONS)[number]; active:
           </>
         ) : (
           <>
-            <div className="ux-left-choice">
-              <span className="ux-left-frame ux-chain-start-frame" ref={startFrameRef}>
+            <button
+              type="button"
+              className="ux-left-choice"
+              aria-pressed={faceCloseup}
+              onClick={() => setFaceCloseup((current) => !current)}
+            >
+              <span className="ux-left-frame ux-chain-start-frame">
                 <img
                   className={faceCloseup ? 'ux-chain-start is-closeup' : 'ux-chain-start'}
                   src={faceCloseup ? faceCloseupSrc : robotSrc}
@@ -454,14 +413,19 @@ function UxChain({ option, active }: { option: (typeof OPTIONS)[number]; active:
                 />
               </span>
               <span className="ux-thumb-caption ux-left-caption">{FACE_CAPTION}</span>
-            </div>
-            <div className="ux-left-choice">
-              <span className="ux-left-frame ux-thumb-left">
+            </button>
+            <button
+              type="button"
+              className="ux-left-choice"
+              aria-pressed={soundField}
+              onClick={() => setSoundField((current) => !current)}
+            >
+              <span className={soundField ? 'ux-left-frame ux-thumb-left is-sound-field' : 'ux-left-frame ux-thumb-left'}>
                 <img className="ux-thumb-left-torso" src={torsoSrc} alt="Nomo’s torso" width={6660} height={3922} loading="lazy" />
                 <img className="ux-thumb-left-waves" src={soundFieldSrc} alt="" width={5156} height={2970} loading="lazy" />
               </span>
               <span className="ux-thumb-caption ux-left-caption">{MIC_CAPTION}</span>
-            </div>
+            </button>
           </>
         )}
       </div>
@@ -486,7 +450,12 @@ function UxChain({ option, active }: { option: (typeof OPTIONS)[number]; active:
       ) : (
         <span className="ux-chain-main" aria-hidden="true" />
       )}
-      {option === 1 ? <img className="ux-face-preload" src={faceCloseupSrc} alt="" width={4243} height={4646} /> : null}
+      {option === 1 ? (
+        <>
+          <img className="ux-face-preload" src={faceCloseupSrc} alt="" width={4243} height={4646} />
+          <img className="ux-face-preload" src={soundFieldSrc} alt="" width={5156} height={2970} />
+        </>
+      ) : null}
       <div className={chosen === null ? 'ux-chain-side' : 'ux-chain-side has-choice'}>
         {placeholder
           ? THUMB_CAPTIONS.map((caption, index) => (
