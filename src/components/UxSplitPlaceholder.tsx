@@ -375,9 +375,12 @@ function UxChain({ option, active }: { option: (typeof OPTIONS)[number]; active:
   const [soundField, setSoundField] = useState(false)
   const [facePulse, setFacePulse] = useState(false)
   const [soundPulse, setSoundPulse] = useState(false)
+  const [faceSwitchRipple, setFaceSwitchRipple] = useState(false)
   const pulseTimers = useRef<{ face: number; sound: number }>({ face: 0, sound: 0 })
   const switchTimers = useRef<{ face: number; sound: number }>({ face: 0, sound: 0 })
+  const faceRippleTimer = useRef(0)
   const switchPending = useRef<{ face: boolean; sound: boolean }>({ face: false, sound: false })
+  const faceCloseupRef = useRef(false)
   const placeholder = option !== 1
 
   const pulseSpot = (spot: 'face' | 'sound') => {
@@ -399,8 +402,20 @@ function UxChain({ option, active }: { option: (typeof OPTIONS)[number]; active:
     pulseSpot(spot)
     window.clearTimeout(switchTimers.current[spot])
     switchTimers.current[spot] = window.setTimeout(() => {
-      if (spot === 'face') setFaceCloseup((current) => !current)
-      else setSoundField((current) => !current)
+      if (spot === 'face') {
+        const next = !faceCloseupRef.current
+        faceCloseupRef.current = next
+        setFaceCloseup(next)
+        window.clearTimeout(faceRippleTimer.current)
+        if (next) {
+          setFaceSwitchRipple(true)
+          faceRippleTimer.current = window.setTimeout(() => setFaceSwitchRipple(false), 3400)
+        } else {
+          setFaceSwitchRipple(false)
+        }
+      } else {
+        setSoundField((current) => !current)
+      }
       switchPending.current[spot] = false
     }, 180)
   }
@@ -410,6 +425,7 @@ function UxChain({ option, active }: { option: (typeof OPTIONS)[number]; active:
     window.clearTimeout(pulseTimers.current.sound)
     window.clearTimeout(switchTimers.current.face)
     window.clearTimeout(switchTimers.current.sound)
+    window.clearTimeout(faceRippleTimer.current)
   }, [])
 
   useLayoutEffect(() => {
@@ -511,6 +527,9 @@ function UxChain({ option, active }: { option: (typeof OPTIONS)[number]; active:
                   aria-label={faceCloseup ? 'Show the original photo' : 'Show the face close-up'}
                   onClick={() => switchAfterPress('face')}
                 />
+                {faceCloseup && faceSwitchRipple ? (
+                  <span className="ux-face-switch-ripple" aria-hidden="true" />
+                ) : null}
               </span>
               <span className="ux-thumb-caption ux-left-caption">{FACE_CAPTION}</span>
             </div>

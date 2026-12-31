@@ -1527,10 +1527,44 @@ a { color: inherit; text-decoration: none; }
   }
 }
 
+.ux-face-switch-ripple {
+  position: absolute;
+  z-index: 3;
+  left: 85.7%;
+  top: 69.5%;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+}
+
+.ux-face-switch-ripple::before,
+.ux-face-switch-ripple::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 0.78rem;
+  height: 0.78rem;
+  border: 1.5px solid rgba(255, 250, 240, 0.78);
+  border-radius: 50%;
+  background: transparent;
+  box-shadow: none;
+  pointer-events: none;
+  opacity: 0;
+  transform: translate(-50%, -50%) scale(0.35);
+  animation: ux-hotspot-ripple 2.2s cubic-bezier(.22, 1, .36, 1) 1 forwards;
+}
+
+.ux-face-switch-ripple::after {
+  animation-delay: 1.1s;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .ux-hotspot,
   .ux-hotspot::before,
-  .ux-hotspot::after {
+  .ux-hotspot::after,
+  .ux-face-switch-ripple::before,
+  .ux-face-switch-ripple::after {
     animation: none;
     transition: none;
   }
