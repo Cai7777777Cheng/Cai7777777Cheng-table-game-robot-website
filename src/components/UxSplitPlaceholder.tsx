@@ -17,7 +17,6 @@ const THUMB_CAPTIONS = [
 
 const robotSrc = `${import.meta.env.BASE_URL}ux-chain-top-left-v1.jpg`
 const middleRobotSrc = `${import.meta.env.BASE_URL}ux-chain-middle-robot-v2.jpg`
-const torsoSrc = `${import.meta.env.BASE_URL}nomo-torso-speaker-grille-orig-v1.webp`
 const soundFieldSrc = `${import.meta.env.BASE_URL}ux-left-sound-field-v2.jpg`
 const assembleEndSrc = `${import.meta.env.BASE_URL}page2-assemble-end.jpg`
 const lightsSrc = `${import.meta.env.BASE_URL}page2-lights-on.jpg`
@@ -379,59 +378,43 @@ function UxChain({ option, active }: { option: (typeof OPTIONS)[number]; active:
   const ref = useRef<HTMLDivElement>(null)
   const [chosen, setChosen] = useState<number | null>(null)
   const [faceCloseup, setFaceCloseup] = useState(false)
-  const [soundField, setSoundField] = useState(false)
   const [facePulse, setFacePulse] = useState(false)
-  const [soundPulse, setSoundPulse] = useState(false)
   const [faceSwitchRipple, setFaceSwitchRipple] = useState(false)
-  const pulseTimers = useRef<{ face: number; sound: number }>({ face: 0, sound: 0 })
-  const switchTimers = useRef<{ face: number; sound: number }>({ face: 0, sound: 0 })
+  const pulseTimer = useRef(0)
+  const switchTimer = useRef(0)
   const faceRippleTimer = useRef(0)
-  const switchPending = useRef<{ face: boolean; sound: boolean }>({ face: false, sound: false })
+  const switchPending = useRef(false)
   const faceCloseupRef = useRef(false)
   const placeholder = option !== 1
 
-  const pulseSpot = (spot: 'face' | 'sound') => {
-    window.clearTimeout(pulseTimers.current[spot])
-    if (spot === 'face') {
+  const switchFace = () => {
+    if (switchPending.current) return
+    switchPending.current = true
+    if (!faceCloseupRef.current) {
+      window.clearTimeout(pulseTimer.current)
       setFacePulse(false)
       window.requestAnimationFrame(() => setFacePulse(true))
-      pulseTimers.current.face = window.setTimeout(() => setFacePulse(false), 420)
-      return
+      pulseTimer.current = window.setTimeout(() => setFacePulse(false), 420)
     }
-    setSoundPulse(false)
-    window.requestAnimationFrame(() => setSoundPulse(true))
-    pulseTimers.current.sound = window.setTimeout(() => setSoundPulse(false), 420)
-  }
-
-  const switchAfterPress = (spot: 'face' | 'sound') => {
-    if (switchPending.current[spot]) return
-    switchPending.current[spot] = true
-    pulseSpot(spot)
-    window.clearTimeout(switchTimers.current[spot])
-    switchTimers.current[spot] = window.setTimeout(() => {
-      if (spot === 'face') {
-        const next = !faceCloseupRef.current
-        faceCloseupRef.current = next
-        setFaceCloseup(next)
-        window.clearTimeout(faceRippleTimer.current)
-        if (next) {
-          setFaceSwitchRipple(true)
-          faceRippleTimer.current = window.setTimeout(() => setFaceSwitchRipple(false), 3400)
-        } else {
-          setFaceSwitchRipple(false)
-        }
+    window.clearTimeout(switchTimer.current)
+    switchTimer.current = window.setTimeout(() => {
+      const next = !faceCloseupRef.current
+      faceCloseupRef.current = next
+      setFaceCloseup(next)
+      window.clearTimeout(faceRippleTimer.current)
+      if (next) {
+        setFaceSwitchRipple(true)
+        faceRippleTimer.current = window.setTimeout(() => setFaceSwitchRipple(false), 3400)
       } else {
-        setSoundField((current) => !current)
+        setFaceSwitchRipple(false)
       }
-      switchPending.current[spot] = false
+      switchPending.current = false
     }, 180)
   }
 
   useEffect(() => () => {
-    window.clearTimeout(pulseTimers.current.face)
-    window.clearTimeout(pulseTimers.current.sound)
-    window.clearTimeout(switchTimers.current.face)
-    window.clearTimeout(switchTimers.current.sound)
+    window.clearTimeout(pulseTimer.current)
+    window.clearTimeout(switchTimer.current)
     window.clearTimeout(faceRippleTimer.current)
   }, [])
 
@@ -529,10 +512,10 @@ function UxChain({ option, active }: { option: (typeof OPTIONS)[number]; active:
                 />
                 <button
                   type="button"
-                  className={`${faceCloseup ? 'ux-hotspot ux-hotspot-face' : 'ux-hotspot ux-hotspot-robot'}${facePulse ? ' is-pressed' : ''}`}
+                  className={`${faceCloseup ? 'ux-hotspot ux-hotspot-face' : 'ux-hotspot ux-hotspot-robot'}${!faceCloseup && facePulse ? ' is-pressed' : ''}`}
                   aria-pressed={faceCloseup}
                   aria-label={faceCloseup ? 'Show the original photo' : 'Show the face close-up'}
-                  onClick={() => switchAfterPress('face')}
+                  onClick={switchFace}
                 />
                 {faceCloseup && faceSwitchRipple ? (
                   <span className="ux-face-switch-ripple" aria-hidden="true" />
@@ -541,16 +524,8 @@ function UxChain({ option, active }: { option: (typeof OPTIONS)[number]; active:
               <span className="ux-thumb-caption ux-left-caption">{FACE_CAPTION}</span>
             </div>
             <div className="ux-left-choice">
-              <span className={soundField ? 'ux-left-frame ux-thumb-left is-sound-field' : 'ux-left-frame ux-thumb-left'}>
-                <img className="ux-thumb-left-torso" src={torsoSrc} alt="Nomo’s torso" width={6660} height={3922} loading="lazy" />
-                <img className="ux-thumb-left-waves" src={soundFieldSrc} alt="" width={5156} height={2970} loading="lazy" />
-                <button
-                  type="button"
-                  className={`${soundField ? 'ux-hotspot ux-hotspot-band' : 'ux-hotspot ux-hotspot-grille'}${soundPulse ? ' is-pressed' : ''}`}
-                  aria-pressed={soundField}
-                  aria-label={soundField ? 'Show the original torso' : 'Show the sound field'}
-                  onClick={() => switchAfterPress('sound')}
-                />
+              <span className="ux-left-frame ux-thumb-left">
+                <img className="ux-thumb-left-waves" src={soundFieldSrc} alt="Nomo sound field" width={5156} height={2970} loading="lazy" />
               </span>
               <span className="ux-thumb-caption ux-left-caption">{MIC_CAPTION}</span>
             </div>
