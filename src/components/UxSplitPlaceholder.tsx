@@ -18,6 +18,7 @@ const THUMB_CAPTIONS = [
 const robotSrc = `${import.meta.env.BASE_URL}ux-chain-top-left-v1.jpg`
 const middleRobotSrc = `${import.meta.env.BASE_URL}ux-chain-middle-robot-v2.jpg`
 const torsoSrc = `${import.meta.env.BASE_URL}nomo-torso-speaker-grille-orig-v1.webp`
+const soundFieldSrc = `${import.meta.env.BASE_URL}ux-left-sound-field-v1.jpg`
 const assembleEndSrc = `${import.meta.env.BASE_URL}page2-assemble-end.jpg`
 const lightsSrc = `${import.meta.env.BASE_URL}page2-lights-on.jpg`
 const expressionSrc = `${import.meta.env.BASE_URL}robot-expression-changes-v2.mp4`
@@ -453,7 +454,8 @@ function UxChain({ option, active }: { option: (typeof OPTIONS)[number]; active:
             </div>
             <div className="ux-left-choice">
               <span className="ux-left-frame ux-thumb-left">
-                <img src={torsoSrc} alt="Nomo’s torso" width={6660} height={3922} loading="lazy" />
+                <img className="ux-thumb-left-torso" src={torsoSrc} alt="Nomo’s torso" width={6660} height={3922} loading="lazy" />
+                <img className="ux-thumb-left-waves" src={soundFieldSrc} alt="" width={5156} height={2970} loading="lazy" />
               </span>
               <span className="ux-thumb-caption ux-left-caption">{MIC_CAPTION}</span>
             </div>
