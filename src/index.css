@@ -1410,7 +1410,7 @@ a { color: inherit; text-decoration: none; }
   color: inherit;
   font: inherit;
   text-align: left;
-  cursor: pointer;
+  cursor: default;
 }
 
 .ux-chain-robot.is-idle .ux-left-frame,
@@ -1454,9 +1454,7 @@ a { color: inherit; text-decoration: none; }
 }
 
 .ux-chain[data-chain='2'] .ux-thumb-choice,
-.ux-chain[data-chain='3'] .ux-thumb-choice,
-.ux-chain[data-chain='2'] .ux-left-choice,
-.ux-chain[data-chain='3'] .ux-left-choice {
+.ux-chain[data-chain='3'] .ux-thumb-choice {
   cursor: pointer;
 }
 
