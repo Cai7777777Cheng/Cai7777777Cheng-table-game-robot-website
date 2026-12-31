@@ -22,7 +22,7 @@ const soundFieldSrc = `${import.meta.env.BASE_URL}ux-left-sound-field-v2.jpg`
 const assembleEndSrc = `${import.meta.env.BASE_URL}page2-assemble-end.jpg`
 const lightsSrc = `${import.meta.env.BASE_URL}page2-lights-on.jpg`
 const expressionSrc = `${import.meta.env.BASE_URL}robot-expression-changes-v2.mp4`
-const faceCloseupSrc = `${import.meta.env.BASE_URL}ux-chain-face-closeup-v1.jpg`
+const faceCloseupSrc = `${import.meta.env.BASE_URL}ux-chain-face-closeup-v3.jpg`
 const MIC_CAPTION = 'Captures speech content and recognizes volume and emotion'
 const FACE_CAPTION = 'Facial emotion recognition'
 
@@ -501,8 +501,8 @@ function UxChain({ option, active }: { option: (typeof OPTIONS)[number]; active:
                   className={faceCloseup ? 'ux-chain-start is-closeup' : 'ux-chain-start'}
                   src={faceCloseup ? faceCloseupSrc : robotSrc}
                   alt=""
-                  width={faceCloseup ? 4243 : 5754}
-                  height={4646}
+                  width={faceCloseup ? 2851 : 5754}
+                  height={faceCloseup ? 3339 : 4646}
                 />
                 <button
                   type="button"
@@ -562,7 +562,7 @@ function UxChain({ option, active }: { option: (typeof OPTIONS)[number]; active:
       )}
       {option === 1 ? (
         <>
-          <img className="ux-face-preload" src={faceCloseupSrc} alt="" width={4243} height={4646} />
+          <img className="ux-face-preload" src={faceCloseupSrc} alt="" width={2851} height={3339} />
           <img className="ux-face-preload" src={soundFieldSrc} alt="" width={5156} height={2970} />
         </>
       ) : null}
