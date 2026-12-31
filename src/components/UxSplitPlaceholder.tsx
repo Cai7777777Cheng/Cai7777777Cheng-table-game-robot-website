@@ -361,6 +361,11 @@ function ExpressionThumb() {
         loop
         autoPlay
         playsInline
+        controls={false}
+        controlsList="nodownload nofullscreen noremoteplayback"
+        disablePictureInPicture
+        disableRemotePlayback
+        tabIndex={-1}
         preload={near ? 'auto' : 'none'}
         width={1848}
         height={1144}
