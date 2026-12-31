@@ -193,7 +193,7 @@ function placeMergedLeftLeader(
     !(startFrame instanceof HTMLElement) ||
     !(leftThumb instanceof HTMLElement) ||
     !(path instanceof SVGPathElement) ||
-    !(arrow instanceof SVGPolygonElement)
+    !(arrow instanceof SVGPathElement)
   ) {
     return
   }
@@ -222,11 +222,12 @@ function placeMergedLeftLeader(
   const yMid = localY(junctionY)
   const tip = localX(end)
   const radius = 8
-  const stub = 36
-  const spine = Math.min(x0 + stub, tip - 28)
-  const arrowW = 7
-  const arrowH = 8
-  const lineEnd = Math.max(spine + 8, tip - arrowW)
+  const join = 8
+  const arrowW = 8
+  const arrowH = 9
+  const gap = Math.max(0, tip - x0)
+  const spine = Math.min(x0 + Math.max(68, gap * 0.5), tip - arrowW - 24)
+  const lineEnd = Math.max(spine + join + 6, tip - arrowW)
 
   merge.setAttribute('viewBox', `0 0 ${chain.offsetWidth} ${chain.offsetHeight}`)
   path.setAttribute(
@@ -235,18 +236,20 @@ function placeMergedLeftLeader(
       `M ${x0} ${yTop}`,
       `H ${spine - radius}`,
       `Q ${spine} ${yTop} ${spine} ${yTop + radius}`,
-      `V ${yMid}`,
+      `V ${yMid - join}`,
+      `Q ${spine} ${yMid} ${spine + join} ${yMid}`,
       `M ${x0} ${yBot}`,
       `H ${spine - radius}`,
       `Q ${spine} ${yBot} ${spine} ${yBot - radius}`,
-      `V ${yMid}`,
-      `M ${spine} ${yMid}`,
+      `V ${yMid + join}`,
+      `Q ${spine} ${yMid} ${spine + join} ${yMid}`,
+      `M ${spine + join} ${yMid}`,
       `H ${lineEnd}`,
     ].join(' '),
   )
   arrow.setAttribute(
-    'points',
-    `${lineEnd},${yMid - arrowH / 2} ${tip},${yMid} ${lineEnd},${yMid + arrowH / 2}`,
+    'd',
+    `M ${lineEnd} ${yMid - arrowH / 2} L ${tip} ${yMid} L ${lineEnd} ${yMid + arrowH / 2}`,
   )
 }
 
@@ -461,7 +464,7 @@ function UxChain({ option, active }: { option: (typeof OPTIONS)[number]; active:
       {option === 1 ? (
         <svg className="ux-leader-merge" aria-hidden="true">
           <path className="ux-leader-merge-path" />
-          <polygon className="ux-leader-merge-arrow" />
+          <path className="ux-leader-merge-arrow" />
         </svg>
       ) : (
         <span className="ux-leader ux-leader-link" aria-hidden="true" />
