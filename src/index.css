@@ -1492,23 +1492,19 @@ a { color: inherit; text-decoration: none; }
   animation-delay: 1.1s;
 }
 
-.ux-hotspot-face::before,
-.ux-hotspot-face::after,
-.ux-hotspot-band::before,
-.ux-hotspot-band::after {
-  border-color: rgba(255, 250, 240, 0.78);
-}
-
 .ux-hotspot:focus-visible::before,
 .ux-hotspot:focus-visible::after {
   border-color: rgba(86, 78, 58, 0.9);
 }
 
-.ux-hotspot-face:focus-visible::before,
-.ux-hotspot-face:focus-visible::after,
-.ux-hotspot-band:focus-visible::before,
-.ux-hotspot-band:focus-visible::after {
-  border-color: rgba(255, 250, 240, 0.95);
+.ux-hotspot-face::before,
+.ux-hotspot-face::after,
+.ux-hotspot-band::before,
+.ux-hotspot-band::after {
+  content: none;
+  animation: none;
+  border: 0;
+  opacity: 0;
 }
 
 .ux-hotspot:active,
