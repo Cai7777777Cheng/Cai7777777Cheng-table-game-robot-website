@@ -213,6 +213,7 @@ function placeMergedLeftLeader(
   const junctionY = (upperY + lowerY) / 2
   const faceIcon = chain.querySelector('.ux-merge-icon-face')
   const micIcon = chain.querySelector('.ux-merge-icon-mic')
+  const agentIcon = chain.querySelector('.ux-merge-icon-agent')
   const iconGap = 7 * scale
   if (faceIcon instanceof HTMLElement) {
     const faceBox = faceIcon.getBoundingClientRect()
@@ -260,9 +261,27 @@ function placeMergedLeftLeader(
   const arrowW = 8
   const arrowH = 9
   const lineStart = Math.max(xTop, xBot)
-  const gap = Math.max(0, tip - lineStart)
-  const spine = snapX(chainBox.left + Math.min(lineStart + Math.max(68, gap * 0.5), tip - arrowW - 24) * scale)
-  const lineEnd = snapX(chainBox.left + Math.max(spine + join + 6, tip - arrowW) * scale)
+  const agentWidth =
+    agentIcon instanceof HTMLElement ? agentIcon.getBoundingClientRect().width / scale : 22.72
+  const flowGap = 6
+  const afterJoin = flowGap + arrowW + flowGap + agentWidth + flowGap + arrowW
+  const minSpine = lineStart + radius + 16
+  const maxSpine = tip - join - afterJoin
+  const spineTarget = Math.min(Math.max(minSpine, lineStart + 30), Math.max(minSpine, maxSpine))
+  const spine = snapX(chainBox.left + spineTarget * scale)
+  const joinEnd = spine + join
+  const arrow1Base = joinEnd + flowGap
+  const arrow1Tip = arrow1Base + arrowW
+  const agentLeft = arrow1Tip + flowGap
+  const agentRight = agentLeft + agentWidth
+  const arrow2Base = Math.min(agentRight + flowGap, tip - arrowW)
+  const arrow2End = tip - arrowW
+
+  if (agentIcon instanceof HTMLElement) {
+    const agentBox = agentIcon.getBoundingClientRect()
+    agentIcon.style.left = `${agentLeft}px`
+    agentIcon.style.top = `${(junctionY - agentBox.height / 2 - chainBox.top) / scale}px`
+  }
 
   merge.setAttribute('viewBox', `0 0 ${chain.offsetWidth} ${chain.offsetHeight}`)
   path.setAttribute(
@@ -278,13 +297,18 @@ function placeMergedLeftLeader(
       `Q ${spine} ${yBot} ${spine} ${yBot - radius}`,
       `V ${yMid + join}`,
       `Q ${spine} ${yMid} ${spine + join} ${yMid}`,
-      `M ${spine + join} ${yMid}`,
-      `H ${lineEnd}`,
+      `M ${joinEnd} ${yMid}`,
+      `H ${arrow1Base}`,
+      `M ${arrow2Base} ${yMid}`,
+      `H ${Math.max(arrow2Base, arrow2End)}`,
     ].join(' '),
   )
   arrow.setAttribute(
     'd',
-    `M ${lineEnd} ${yMid - arrowH / 2} L ${tip} ${yMid} L ${lineEnd} ${yMid + arrowH / 2}`,
+    [
+      `M ${arrow1Base} ${yMid - arrowH / 2} L ${arrow1Tip} ${yMid} L ${arrow1Base} ${yMid + arrowH / 2}`,
+      `M ${arrow2End} ${yMid - arrowH / 2} L ${tip} ${yMid} L ${arrow2End} ${yMid + arrowH / 2}`,
+    ].join(' '),
   )
 }
 
@@ -298,6 +322,22 @@ function FaceScanIcon() {
         <path d="M20 52 H10 V42" />
         <circle cx="32" cy="30" r="11.5" />
         <path d="M21.5 46.5c3.4-5.2 17.6-5.2 21 0" />
+      </g>
+    </svg>
+  )
+}
+
+function AgentIcon() {
+  return (
+    <svg viewBox="0 0 64 64" aria-hidden="true">
+      <g fill="none" stroke="currentColor" strokeWidth="3.4" strokeLinecap="round" strokeLinejoin="round">
+        <path d="M32 7.5 V14" />
+        <circle cx="32" cy="6" r="2.3" />
+        <rect x="13" y="16" width="38" height="27" rx="8" />
+        <circle cx="24.5" cy="28.5" r="1.7" />
+        <circle cx="39.5" cy="28.5" r="1.7" />
+        <path d="M26 36 H38" />
+        <path d="M18 52 C23 46 41 46 46 52" />
       </g>
     </svg>
   )
@@ -540,6 +580,9 @@ function UxChain({ option, active }: { option: (typeof OPTIONS)[number]; active:
           </span>
           <span className="ux-merge-icon ux-merge-icon-mic" aria-hidden="true">
             <MicLogoIcon />
+          </span>
+          <span className="ux-merge-icon ux-merge-icon-agent" aria-hidden="true">
+            <AgentIcon />
           </span>
           <svg className="ux-leader-merge" aria-hidden="true">
             <path className="ux-leader-merge-path" />
