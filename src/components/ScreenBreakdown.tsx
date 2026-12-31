@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { DeferredImg } from '../useNear.tsx'
 
-const diagramSrc = `${import.meta.env.BASE_URL}ux-breakdown-v2.jpg`
+const diagramSrc = `${import.meta.env.BASE_URL}ux-breakdown-v3.png`
 const demoVideoSrc = `${import.meta.env.BASE_URL}wraparound-screen-content-generation-faststart.mp4`
 const demoPosterSrc = `${import.meta.env.BASE_URL}wraparound-screen-content-generation-poster.jpg`
 const demoUrl = 'https://cai7777777cheng.github.io/Table-robot-function/'
@@ -27,7 +27,8 @@ export function ScreenBreakdown({ id }: { id?: string }) {
   }, [demoReady])
 
   return (
-    <section ref={sectionRef} className="ux-block" id={id} aria-label="Screen content breakdown">
+    <section ref={sectionRef} className="ux-block" id={id} aria-labelledby="screen-breakdown-title">
+      <h2 id="screen-breakdown-title">Screen Content 2.5D Breakdown</h2>
       <div className="ux-frame">
         <DeferredImg
           src={diagramSrc}
