@@ -90,10 +90,18 @@ function artworkEdgeAt(
 ) {
   const edges = artworkEdges(img)
   if (!edges) return null
-  const y = Math.max(0, Math.min(edges.height - 1, Math.round(yFrac * (edges.height - 1))))
-  const value = side === 'left' ? edges.left[y] : side === 'mainRight' ? edges.mainRight[y] : edges.right[y]
-  if (value < 0) return null
-  return value / edges.width
+  const y0 = Math.max(0, Math.min(edges.height - 1, Math.round(yFrac * (edges.height - 1))))
+  const edgeAt = (y: number) => (side === 'left' ? edges.left[y] : side === 'mainRight' ? edges.mainRight[y] : edges.right[y])
+  // A thumbnail can sit above or below the photo. Use the nearest row that still has artwork
+  // so the dotted leader starts on the moved middle image.
+  if (edgeAt(y0) >= 0) return edgeAt(y0) / edges.width
+  for (let delta = 1; delta < edges.height; delta += 1) {
+    const up = y0 - delta
+    const down = y0 + delta
+    if (up >= 0 && edgeAt(up) >= 0) return edgeAt(up) / edges.width
+    if (down < edges.height && edgeAt(down) >= 0) return edgeAt(down) / edges.width
+  }
+  return null
 }
 
 function localBox(chain: HTMLElement) {
@@ -204,7 +212,21 @@ function placeMergedLeftLeader(
   const upperY = (startBox.top + startBox.bottom) / 2
   const lowerY = (leftBox.top + leftBox.bottom) / 2
   const junctionY = (upperY + lowerY) / 2
-  const startX = Math.max(startBox.right, leftBox.right)
+  const faceIcon = chain.querySelector('.ux-merge-icon-face')
+  const micIcon = chain.querySelector('.ux-merge-icon-mic')
+  const iconGap = 7 * scale
+  if (faceIcon instanceof HTMLElement) {
+    const faceBox = faceIcon.getBoundingClientRect()
+    faceIcon.style.left = `${(startBox.right + iconGap - chainBox.left) / scale}px`
+    faceIcon.style.top = `${(upperY - faceBox.height / 2 - chainBox.top) / scale}px`
+  }
+  if (micIcon instanceof HTMLElement) {
+    const micBox = micIcon.getBoundingClientRect()
+    micIcon.style.left = `${(leftBox.right + iconGap - chainBox.left) / scale}px`
+    micIcon.style.top = `${(lowerY - micBox.height / 2 - chainBox.top) / scale}px`
+  }
+  const faceRight = faceIcon instanceof HTMLElement ? faceIcon.getBoundingClientRect().right : startBox.right
+  const micRight = micIcon instanceof HTMLElement ? micIcon.getBoundingClientRect().right : leftBox.right
   let end = chainBox.right
   if (photo instanceof HTMLImageElement) {
     const photoBox = photo.getBoundingClientRect()
@@ -224,7 +246,8 @@ function placeMergedLeftLeader(
   }
   const snapX = (pageX: number) => localX(snapPage(pageX))
   const snapY = (pageY: number) => localY(snapPage(pageY))
-  const x0 = snapX(startX)
+  const xTop = snapX(faceRight + iconGap)
+  const xBot = snapX(micRight + iconGap)
   const yTop = snapY(upperY)
   const yBot = snapY(lowerY)
   const yMid = snapY(junctionY)
@@ -233,20 +256,21 @@ function placeMergedLeftLeader(
   const join = 8
   const arrowW = 8
   const arrowH = 9
-  const gap = Math.max(0, tip - x0)
-  const spine = snapX(chainBox.left + Math.min(x0 + Math.max(68, gap * 0.5), tip - arrowW - 24) * scale)
+  const lineStart = Math.max(xTop, xBot)
+  const gap = Math.max(0, tip - lineStart)
+  const spine = snapX(chainBox.left + Math.min(lineStart + Math.max(68, gap * 0.5), tip - arrowW - 24) * scale)
   const lineEnd = snapX(chainBox.left + Math.max(spine + join + 6, tip - arrowW) * scale)
 
   merge.setAttribute('viewBox', `0 0 ${chain.offsetWidth} ${chain.offsetHeight}`)
   path.setAttribute(
     'd',
     [
-      `M ${x0} ${yTop}`,
+      `M ${xTop} ${yTop}`,
       `H ${spine - radius}`,
       `Q ${spine} ${yTop} ${spine} ${yTop + radius}`,
       `V ${yMid - join}`,
       `Q ${spine} ${yMid} ${spine + join} ${yMid}`,
-      `M ${x0} ${yBot}`,
+      `M ${xBot} ${yBot}`,
       `H ${spine - radius}`,
       `Q ${spine} ${yBot} ${spine} ${yBot - radius}`,
       `V ${yMid + join}`,
@@ -258,6 +282,36 @@ function placeMergedLeftLeader(
   arrow.setAttribute(
     'd',
     `M ${lineEnd} ${yMid - arrowH / 2} L ${tip} ${yMid} L ${lineEnd} ${yMid + arrowH / 2}`,
+  )
+}
+
+function FaceScanIcon() {
+  return (
+    <svg viewBox="0 0 64 64" aria-hidden="true">
+      <g fill="none" stroke="currentColor" strokeWidth="3.4" strokeLinecap="round" strokeLinejoin="round">
+        <path d="M10 22 V12 H20" />
+        <path d="M44 12 H54 V22" />
+        <path d="M54 42 V52 H44" />
+        <path d="M20 52 H10 V42" />
+        <circle cx="32" cy="30" r="11.5" />
+        <path d="M21.5 46.5c3.4-5.2 17.6-5.2 21 0" />
+      </g>
+      <circle cx="27.6" cy="29.2" r="1.35" fill="currentColor" />
+      <circle cx="36.4" cy="29.2" r="1.35" fill="currentColor" />
+    </svg>
+  )
+}
+
+function MicLogoIcon() {
+  return (
+    <svg viewBox="3524 2086 112 236" aria-hidden="true">
+      <g fill="none" stroke="#3a3a3a" strokeWidth="12" strokeLinecap="round" strokeLinejoin="round">
+        <rect x="3551" y="2096" width="56" height="122" rx="28" />
+        <path d="M 3534 2168 L 3534 2224 A 45 42 0 0 0 3624 2224 L 3624 2168" />
+        <line x1="3579" y1="2266" x2="3579" y2="2312" />
+        <line x1="3558" y1="2312" x2="3600" y2="2312" />
+      </g>
+    </svg>
   )
 }
 
@@ -438,10 +492,18 @@ function UxChain({ option, active }: { option: (typeof OPTIONS)[number]; active:
       </div>
       <span className="ux-leader ux-leader-link-slot" aria-hidden="true" />
       {option === 1 ? (
-        <svg className="ux-leader-merge" aria-hidden="true">
-          <path className="ux-leader-merge-path" />
-          <path className="ux-leader-merge-arrow" />
-        </svg>
+        <>
+          <span className="ux-merge-icon ux-merge-icon-face" aria-hidden="true">
+            <FaceScanIcon />
+          </span>
+          <span className="ux-merge-icon ux-merge-icon-mic" aria-hidden="true">
+            <MicLogoIcon />
+          </span>
+          <svg className="ux-leader-merge" aria-hidden="true">
+            <path className="ux-leader-merge-path" />
+            <path className="ux-leader-merge-arrow" />
+          </svg>
+        </>
       ) : (
         <span className="ux-leader ux-leader-link" aria-hidden="true" />
       )}
