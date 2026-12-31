@@ -1731,8 +1731,8 @@ a { color: inherit; text-decoration: none; }
 }
 
 .ux-merge-icon-mic {
-  width: 0.8rem;
-  height: 1.78rem;
+  width: calc(1.42rem * 112 / 236);
+  height: 1.42rem;
 }
 
 .ux-merge-icon svg {
