@@ -130,6 +130,12 @@ function placeLeaders(chain: HTMLElement) {
     leader.style.top = `${(centerY - chainBox.top) / scale}px`
   })
 
+  const merge = chain.querySelector('.ux-leader-merge')
+  if (merge instanceof SVGSVGElement) {
+    placeMergedLeftLeader(chain, merge, chainBox, scale, photo, main)
+    return
+  }
+
   const startFrame = chain.querySelector('.ux-chain-start-frame')
   const startLeader = chain.querySelector('.ux-leader-link')
   if (startFrame instanceof HTMLElement && startLeader instanceof HTMLElement) {
@@ -169,6 +175,79 @@ function placeLeaders(chain: HTMLElement) {
   leftLeader.style.left = `${(start - chainBox.left) / scale}px`
   leftLeader.style.width = `${Math.max(0, end - start) / scale}px`
   leftLeader.style.top = `${(lineY - chainBox.top) / scale}px`
+}
+
+function placeMergedLeftLeader(
+  chain: HTMLElement,
+  merge: SVGSVGElement,
+  chainBox: DOMRect,
+  scale: number,
+  photo: Element | null,
+  main: Element | null,
+) {
+  const startFrame = chain.querySelector('.ux-chain-start-frame')
+  const leftThumb = chain.querySelector('.ux-thumb-left')
+  const path = merge.querySelector('.ux-leader-merge-path')
+  const arrow = merge.querySelector('.ux-leader-merge-arrow')
+  if (
+    !(startFrame instanceof HTMLElement) ||
+    !(leftThumb instanceof HTMLElement) ||
+    !(path instanceof SVGPathElement) ||
+    !(arrow instanceof SVGPolygonElement)
+  ) {
+    return
+  }
+
+  const startBox = startFrame.getBoundingClientRect()
+  const leftBox = leftThumb.getBoundingClientRect()
+  const upperY = (startBox.top + startBox.bottom) / 2
+  const lowerY = (leftBox.top + leftBox.bottom) / 2
+  const junctionY = (upperY + lowerY) / 2
+  const startX = Math.max(startBox.right, leftBox.right)
+  let end = chainBox.right
+  if (photo instanceof HTMLImageElement) {
+    const photoBox = photo.getBoundingClientRect()
+    const yFrac = (junctionY - photoBox.top) / photoBox.height
+    const edge = artworkEdgeAt(photo, yFrac, 'left')
+    end = edge === null ? photoBox.left : photoBox.left + edge * photoBox.width
+  } else if (main instanceof HTMLElement) {
+    end = main.getBoundingClientRect().left
+  }
+
+  const localX = (pageX: number) => (pageX - chainBox.left) / scale
+  const localY = (pageY: number) => (pageY - chainBox.top) / scale
+  const x0 = localX(startX)
+  const yTop = localY(upperY)
+  const yBot = localY(lowerY)
+  const yMid = localY(junctionY)
+  const tip = localX(end)
+  const radius = 8
+  const stub = 36
+  const spine = Math.min(x0 + stub, tip - 28)
+  const arrowW = 7
+  const arrowH = 8
+  const lineEnd = Math.max(spine + 8, tip - arrowW)
+
+  merge.setAttribute('viewBox', `0 0 ${chain.offsetWidth} ${chain.offsetHeight}`)
+  path.setAttribute(
+    'd',
+    [
+      `M ${x0} ${yTop}`,
+      `H ${spine - radius}`,
+      `Q ${spine} ${yTop} ${spine} ${yTop + radius}`,
+      `V ${yMid}`,
+      `M ${x0} ${yBot}`,
+      `H ${spine - radius}`,
+      `Q ${spine} ${yBot} ${spine} ${yBot - radius}`,
+      `V ${yMid}`,
+      `M ${spine} ${yMid}`,
+      `H ${lineEnd}`,
+    ].join(' '),
+  )
+  arrow.setAttribute(
+    'points',
+    `${lineEnd},${yMid - arrowH / 2} ${tip},${yMid} ${lineEnd},${yMid + arrowH / 2}`,
+  )
 }
 
 function ExpressionThumb() {
@@ -379,7 +458,14 @@ function UxChain({ option, active }: { option: (typeof OPTIONS)[number]; active:
         )}
       </div>
       <span className="ux-leader ux-leader-link-slot" aria-hidden="true" />
-      <span className="ux-leader ux-leader-link" aria-hidden="true" />
+      {option === 1 ? (
+        <svg className="ux-leader-merge" aria-hidden="true">
+          <path className="ux-leader-merge-path" />
+          <polygon className="ux-leader-merge-arrow" />
+        </svg>
+      ) : (
+        <span className="ux-leader ux-leader-link" aria-hidden="true" />
+      )}
       {option === 1 ? (
         <img
           className="ux-chain-photo"
@@ -434,7 +520,7 @@ function UxChain({ option, active }: { option: (typeof OPTIONS)[number]; active:
       <span className="ux-leader ux-leader-reach" aria-hidden="true" />
       <span className="ux-leader ux-leader-reach" aria-hidden="true" />
       <span className="ux-leader ux-leader-reach" aria-hidden="true" />
-      <span className="ux-leader ux-leader-left-reach" aria-hidden="true" />
+      {option === 1 ? null : <span className="ux-leader ux-leader-left-reach" aria-hidden="true" />}
     </div>
   )
 }
