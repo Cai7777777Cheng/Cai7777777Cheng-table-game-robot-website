@@ -21,6 +21,7 @@ const torsoSrc = `${import.meta.env.BASE_URL}nomo-torso-speaker-grille-orig-v1.w
 const assembleEndSrc = `${import.meta.env.BASE_URL}page2-assemble-end.jpg`
 const lightsSrc = `${import.meta.env.BASE_URL}page2-lights-on.jpg`
 const expressionSrc = `${import.meta.env.BASE_URL}robot-expression-changes-v2.mp4`
+const faceCloseupSrc = `${import.meta.env.BASE_URL}ux-chain-face-closeup-v1.jpg`
 const MIC_CAPTION = 'Captures speech content and recognizes volume and emotion'
 const FACE_CAPTION = 'Facial emotion recognition'
 
@@ -225,7 +226,53 @@ function ExpressionThumb() {
 
 function UxChain({ option, active }: { option: (typeof OPTIONS)[number]; active: boolean }) {
   const ref = useRef<HTMLDivElement>(null)
+  const startFrameRef = useRef<HTMLSpanElement>(null)
   const [chosen, setChosen] = useState<number | null>(null)
+  const [faceCloseup, setFaceCloseup] = useState(false)
+  const placeholder = option !== 1
+
+  useEffect(() => {
+    setFaceCloseup(false)
+    if (option !== 1 || !active) return
+
+    const frame = startFrameRef.current
+    const photo = frame?.querySelector('img')
+    if (!frame || !(photo instanceof HTMLImageElement)) return
+
+    let timer = 0
+    let shown = false
+
+    const clearTimer = () => {
+      window.clearTimeout(timer)
+      timer = 0
+    }
+
+    const startTimer = () => {
+      if (!shown || timer || !photo.complete || photo.naturalWidth === 0) return
+      timer = window.setTimeout(() => setFaceCloseup(true), 800)
+    }
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        shown = entries.some((entry) => entry.isIntersecting)
+        if (!shown) {
+          clearTimer()
+          return
+        }
+        startTimer()
+      },
+      { threshold: 0.35 },
+    )
+
+    observer.observe(frame)
+    photo.addEventListener('load', startTimer)
+
+    return () => {
+      observer.disconnect()
+      photo.removeEventListener('load', startTimer)
+      clearTimer()
+    }
+  }, [option, active])
 
   useLayoutEffect(() => {
     if (!active) return
@@ -265,12 +312,14 @@ function UxChain({ option, active }: { option: (typeof OPTIONS)[number]; active:
     photo?.addEventListener('load', fit)
     const torso = chain.querySelector('.ux-thumb-left img')
     torso?.addEventListener('load', fit)
+    const onTransitionEnd = () => placeLeaders(chain)
+    chain.addEventListener('transitionend', onTransitionEnd)
 
     let frame = 0
     const started = performance.now()
     const follow = (now: number) => {
       placeLeaders(chain)
-      if (now - started < 360) frame = requestAnimationFrame(follow)
+      if (now - started < 520) frame = requestAnimationFrame(follow)
     }
     frame = requestAnimationFrame(follow)
 
@@ -280,25 +329,54 @@ function UxChain({ option, active }: { option: (typeof OPTIONS)[number]; active:
       window.removeEventListener('resize', fit)
       photo?.removeEventListener('load', fit)
       torso?.removeEventListener('load', fit)
+      chain.removeEventListener('transitionend', onTransitionEnd)
       panel.style.height = ''
     }
-  }, [active, chosen])
+  }, [active, chosen, faceCloseup])
+
+  const rightClass = (index: number) => {
+    if (chosen === null) return 'ux-thumb-choice'
+    return chosen === index ? 'ux-thumb-choice is-on' : 'ux-thumb-choice is-dim'
+  }
 
   return (
-    <div className="ux-chain" data-chain={option} ref={ref}>
-      <div className="ux-chain-robot">
-        <figure className="ux-left-detail">
-          <span className="ux-left-frame ux-chain-start-frame">
-            <img className="ux-chain-start" src={robotSrc} alt="" width={5754} height={4646} />
-          </span>
-          <figcaption className="ux-thumb-caption ux-left-caption">{FACE_CAPTION}</figcaption>
-        </figure>
-        <figure className="ux-left-detail">
-          <span className="ux-left-frame ux-thumb-left">
-            <img src={torsoSrc} alt="Nomo’s torso" width={6660} height={3922} loading="lazy" />
-          </span>
-          <figcaption className="ux-thumb-caption ux-left-caption">{MIC_CAPTION}</figcaption>
-        </figure>
+    <div
+      className="ux-chain"
+      data-chain={option}
+      ref={ref}
+    >
+      <div className="ux-chain-robot is-idle">
+        {placeholder ? (
+          <>
+            <div className="ux-left-choice">
+              <span className="ux-left-frame ux-chain-start-frame ux-side-placeholder" aria-hidden="true" />
+            </div>
+            <div className="ux-left-choice">
+              <span className="ux-left-frame ux-thumb-left ux-side-placeholder" aria-hidden="true" />
+            </div>
+          </>
+        ) : (
+          <>
+            <div className="ux-left-choice">
+              <span className="ux-left-frame ux-chain-start-frame" ref={startFrameRef}>
+                <img
+                  className={faceCloseup ? 'ux-chain-start is-closeup' : 'ux-chain-start'}
+                  src={faceCloseup ? faceCloseupSrc : robotSrc}
+                  alt=""
+                  width={faceCloseup ? 4243 : 5754}
+                  height={4646}
+                />
+              </span>
+              <span className="ux-thumb-caption ux-left-caption">{FACE_CAPTION}</span>
+            </div>
+            <div className="ux-left-choice">
+              <span className="ux-left-frame ux-thumb-left">
+                <img src={torsoSrc} alt="Nomo’s torso" width={6660} height={3922} loading="lazy" />
+              </span>
+              <span className="ux-thumb-caption ux-left-caption">{MIC_CAPTION}</span>
+            </div>
+          </>
+        )}
       </div>
       <span className="ux-leader ux-leader-link-slot" aria-hidden="true" />
       <span className="ux-leader ux-leader-link" aria-hidden="true" />
@@ -314,34 +392,41 @@ function UxChain({ option, active }: { option: (typeof OPTIONS)[number]; active:
       ) : (
         <span className="ux-chain-main" aria-hidden="true" />
       )}
+      {option === 1 ? <img className="ux-face-preload" src={faceCloseupSrc} alt="" width={4243} height={4646} /> : null}
       <div className={chosen === null ? 'ux-chain-side' : 'ux-chain-side has-choice'}>
-        {THUMB_CAPTIONS.map((caption, index) => (
-          <button
-            key={caption}
-            type="button"
-            className={
-              chosen === null
-                ? 'ux-thumb-choice'
-                : chosen === index
-                  ? 'ux-thumb-choice is-on'
-                  : 'ux-thumb-choice is-dim'
-            }
-            aria-pressed={chosen === index}
-            onClick={() => setChosen(index)}
-          >
-            {index === 0 ? (
-              <span className="ux-thumb ux-thumb-fade">
-                <img src={assembleEndSrc} alt="" width={3840} height={2160} loading="lazy" />
-                <img className="ux-thumb-lights" src={lightsSrc} alt="" width={3840} height={2160} loading="lazy" />
-              </span>
-            ) : index === 1 ? (
-              <ExpressionThumb />
-            ) : (
-              <span className="ux-thumb" />
-            )}
-            <span className="ux-thumb-caption">{caption}</span>
-          </button>
-        ))}
+        {placeholder
+          ? THUMB_CAPTIONS.map((caption, index) => (
+              <button
+                key={caption}
+                type="button"
+                className={rightClass(index)}
+                aria-pressed={chosen === index}
+                onClick={() => setChosen(index)}
+              >
+                <span className="ux-thumb ux-side-placeholder" />
+              </button>
+            ))
+          : THUMB_CAPTIONS.map((caption, index) => (
+              <button
+                key={caption}
+                type="button"
+                className={rightClass(index)}
+                aria-pressed={chosen === index}
+                onClick={() => setChosen(index)}
+              >
+                {index === 0 ? (
+                  <span className="ux-thumb ux-thumb-fade">
+                    <img src={assembleEndSrc} alt="" width={3840} height={2160} loading="lazy" />
+                    <img className="ux-thumb-lights" src={lightsSrc} alt="" width={3840} height={2160} loading="lazy" />
+                  </span>
+                ) : index === 1 ? (
+                  <ExpressionThumb />
+                ) : (
+                  <span className="ux-thumb" />
+                )}
+                <span className="ux-thumb-caption">{caption}</span>
+              </button>
+            ))}
         <span className="ux-leader ux-leader-slot" aria-hidden="true" />
         <span className="ux-leader ux-leader-slot" aria-hidden="true" />
         <span className="ux-leader ux-leader-slot" aria-hidden="true" />
