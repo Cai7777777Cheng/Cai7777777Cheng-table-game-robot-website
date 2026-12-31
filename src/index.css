@@ -1422,8 +1422,157 @@ a { color: inherit; text-decoration: none; }
   cursor: default;
 }
 
-.ux-chain[data-chain='1'] .ux-left-choice {
+.ux-hotspot {
+  position: absolute;
+  z-index: 2;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0.4rem;
+  background: transparent;
   cursor: pointer;
+  appearance: none;
+  overflow: hidden;
+  -webkit-tap-highlight-color: transparent;
+  transition: transform 140ms ease;
+}
+
+.ux-hotspot:focus-visible {
+  outline: 1px solid rgba(255, 252, 246, 0.7);
+  outline-offset: 1px;
+}
+
+.ux-hotspot-robot {
+  left: 59.5%;
+  top: 58.5%;
+  width: 31%;
+  height: 32.5%;
+  border-radius: 48% 48% 42% 42% / 44% 44% 38% 38%;
+}
+
+.ux-hotspot-face {
+  left: 48%;
+  top: 7.5%;
+  width: 52%;
+  height: 64%;
+  border-radius: 50% 48% 46% 50% / 46% 48% 44% 46%;
+}
+
+.ux-hotspot-grille {
+  left: 6.5%;
+  top: 75.5%;
+  width: 90%;
+  height: 19%;
+  border-radius: 0.55rem / 42%;
+}
+
+.ux-hotspot-band {
+  left: 22%;
+  top: 36%;
+  width: 56%;
+  height: 34%;
+  border-radius: 0.7rem / 28%;
+}
+
+.ux-hotspot::before,
+.ux-hotspot::after {
+  content: "";
+  position: absolute;
+  pointer-events: none;
+}
+
+.ux-hotspot::before {
+  inset: 0;
+  border-radius: inherit;
+  box-shadow:
+    inset 0 0 0 1.5px rgba(92, 84, 62, 0.42),
+    0 0 8px rgba(92, 84, 62, 0.16);
+  opacity: 0.55;
+  animation: ux-hotspot-breathe 3.2s ease-in-out infinite;
+}
+
+.ux-hotspot-face::before,
+.ux-hotspot-band::before {
+  box-shadow:
+    inset 0 0 0 1.5px rgba(255, 252, 246, 0.55),
+    0 0 9px rgba(255, 255, 255, 0.2);
+}
+
+.ux-hotspot-grille::before {
+  box-shadow:
+    inset 0 0 0 1.5px rgba(62, 56, 42, 0.58),
+    0 0 7px rgba(62, 56, 42, 0.22);
+}
+
+.ux-hotspot:hover::before,
+.ux-hotspot:focus-visible::before {
+  opacity: 0.82;
+}
+
+.ux-hotspot::after {
+  left: 50%;
+  top: 50%;
+  width: 46%;
+  height: 46%;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.42);
+  opacity: 0;
+  transform: translate(-50%, -50%) scale(0.35);
+}
+
+.ux-hotspot-robot::after,
+.ux-hotspot-grille::after {
+  background: rgba(72, 66, 50, 0.38);
+}
+
+.ux-hotspot-grille::after {
+  width: 34%;
+  height: 78%;
+  border-radius: 40%;
+}
+
+.ux-hotspot:active,
+.ux-hotspot.is-pressed {
+  transform: scale(0.96);
+}
+
+.ux-hotspot.is-pressed::after {
+  animation: ux-hotspot-ripple 380ms ease-out;
+}
+
+@keyframes ux-hotspot-breathe {
+  0%,
+  100% { opacity: 0.42; }
+  50% { opacity: 0.78; }
+}
+
+@keyframes ux-hotspot-ripple {
+  0% {
+    opacity: 0.55;
+    transform: translate(-50%, -50%) scale(0.3);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(1.85);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ux-hotspot,
+  .ux-hotspot::before,
+  .ux-hotspot.is-pressed::after {
+    animation: none;
+    transition: none;
+  }
+
+  .ux-hotspot::before {
+    opacity: 0.4;
+  }
+
+  .ux-hotspot:active,
+  .ux-hotspot.is-pressed {
+    transform: none;
+  }
 }
 
 .ux-chain:not([data-chain='1']) .ux-chain-robot.is-idle .ux-left-frame,
