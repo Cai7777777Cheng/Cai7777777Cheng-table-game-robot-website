@@ -222,7 +222,11 @@ function placeMergedLeftLeader(
   }
   if (micIcon instanceof HTMLElement) {
     const micBox = micIcon.getBoundingClientRect()
-    micIcon.style.left = `${(leftBox.right + iconGap - chainBox.left) / scale}px`
+    const faceBox = faceIcon instanceof HTMLElement ? faceIcon.getBoundingClientRect() : null
+    const micLeft = faceBox
+      ? (faceBox.left + faceBox.right) / 2 - micBox.width / 2
+      : leftBox.right + iconGap
+    micIcon.style.left = `${(micLeft - chainBox.left) / scale}px`
     micIcon.style.top = `${(lowerY - micBox.height / 2 - chainBox.top) / scale}px`
   }
   const faceRight = faceIcon instanceof HTMLElement ? faceIcon.getBoundingClientRect().right : startBox.right
@@ -296,8 +300,6 @@ function FaceScanIcon() {
         <circle cx="32" cy="30" r="11.5" />
         <path d="M21.5 46.5c3.4-5.2 17.6-5.2 21 0" />
       </g>
-      <circle cx="27.6" cy="29.2" r="1.35" fill="currentColor" />
-      <circle cx="36.4" cy="29.2" r="1.35" fill="currentColor" />
     </svg>
   )
 }
@@ -359,6 +361,11 @@ function ExpressionThumb() {
         loop
         autoPlay
         playsInline
+        controls={false}
+        controlsList="nodownload nofullscreen noremoteplayback"
+        disablePictureInPicture
+        disableRemotePlayback
+        tabIndex={-1}
         preload={near ? 'auto' : 'none'}
         width={1848}
         height={1144}

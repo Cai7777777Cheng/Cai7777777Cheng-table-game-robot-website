@@ -1732,8 +1732,8 @@ a { color: inherit; text-decoration: none; }
 }
 
 .ux-merge-icon-mic {
-  width: 0.8rem;
-  height: 1.78rem;
+  width: calc(1.42rem * 112 / 236);
+  height: 1.42rem;
 }
 
 .ux-merge-icon svg {
@@ -1861,6 +1861,19 @@ a { color: inherit; text-decoration: none; }
   object-fit: contain;
   object-position: center;
   background: #bbb189;
+  pointer-events: none;
+  outline: none;
+}
+
+.ux-thumb-expression video::-webkit-media-controls,
+.ux-thumb-expression video::-webkit-media-controls-enclosure,
+.ux-thumb-expression video::-webkit-media-controls-panel,
+.ux-thumb-expression video::-webkit-media-controls-overlay-enclosure,
+.ux-thumb-expression video::-webkit-media-controls-overlay-play-button,
+.ux-thumb-expression video::-webkit-media-controls-start-playback-button {
+  display: none !important;
+  opacity: 0;
+  pointer-events: none;
 }
 
 .ux-thumb-fade {
