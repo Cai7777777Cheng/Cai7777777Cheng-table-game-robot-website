@@ -1456,20 +1456,6 @@ a { color: inherit; text-decoration: none; }
   height: 76%;
 }
 
-.ux-hotspot-grille {
-  left: 6.5%;
-  top: 79.5%;
-  width: 90%;
-  height: 19%;
-}
-
-.ux-hotspot-band {
-  left: 22%;
-  top: 40%;
-  width: 56%;
-  height: 32%;
-}
-
 .ux-hotspot::before,
 .ux-hotspot::after {
   content: "";
@@ -1498,9 +1484,7 @@ a { color: inherit; text-decoration: none; }
 }
 
 .ux-hotspot-face::before,
-.ux-hotspot-face::after,
-.ux-hotspot-band::before,
-.ux-hotspot-band::after {
+.ux-hotspot-face::after {
   content: none;
   animation: none;
   border: 0;
@@ -1510,6 +1494,18 @@ a { color: inherit; text-decoration: none; }
 .ux-hotspot:active,
 .ux-hotspot.is-pressed {
   transform: scale(0.96);
+}
+
+.ux-hotspot-face,
+.ux-hotspot-face:hover,
+.ux-hotspot-face:focus,
+.ux-hotspot-face:focus-visible,
+.ux-hotspot-face:active,
+.ux-hotspot-face.is-pressed {
+  transform: none;
+  outline: none;
+  box-shadow: none;
+  background: transparent;
 }
 
 @keyframes ux-hotspot-ripple {
@@ -1566,7 +1562,9 @@ a { color: inherit; text-decoration: none; }
   }
 
   .ux-hotspot:active,
-  .ux-hotspot.is-pressed {
+  .ux-hotspot.is-pressed,
+  .ux-hotspot-face:active,
+  .ux-hotspot-face.is-pressed {
     transform: none;
   }
 }
@@ -1665,17 +1663,6 @@ a { color: inherit; text-decoration: none; }
   height: calc(8.86rem * 2970 / 5156);
 }
 
-.ux-thumb-left img.ux-thumb-left-torso {
-  position: absolute;
-  /* Keep the previous width scale and crop equal amounts from the old top and bottom. */
-  top: calc(-100% * (1540 + (2224 - (3400 * 2970 / 5156)) / 2) / (3400 * 2970 / 5156));
-  left: calc(-100% * 1600 / 3400);
-  width: calc(100% * 6660 / 3400);
-  height: calc(100% * 3922 / 3400 * 5156 / 2970);
-  max-width: none;
-  opacity: 1;
-}
-
 .ux-thumb-left img.ux-thumb-left-waves {
   position: absolute;
   top: 0;
@@ -1686,14 +1673,6 @@ a { color: inherit; text-decoration: none; }
   object-fit: contain;
   object-position: center;
   background: #575757;
-  opacity: 0;
-}
-
-.ux-thumb-left.is-sound-field img.ux-thumb-left-torso {
-  opacity: 0;
-}
-
-.ux-thumb-left.is-sound-field img.ux-thumb-left-waves {
   opacity: 1;
 }
 
