@@ -217,18 +217,25 @@ function placeMergedLeftLeader(
 
   const localX = (pageX: number) => (pageX - chainBox.left) / scale
   const localY = (pageY: number) => (pageY - chainBox.top) / scale
-  const x0 = localX(startX)
-  const yTop = localY(upperY)
-  const yBot = localY(lowerY)
-  const yMid = localY(junctionY)
-  const tip = localX(end)
+  // A 1px hairline stays dark only when its center sits on a half device pixel.
+  const snapPage = (page: number) => {
+    const dpr = window.devicePixelRatio || 1
+    return (Math.round(page * dpr - 0.5) + 0.5) / dpr
+  }
+  const snapX = (pageX: number) => localX(snapPage(pageX))
+  const snapY = (pageY: number) => localY(snapPage(pageY))
+  const x0 = snapX(startX)
+  const yTop = snapY(upperY)
+  const yBot = snapY(lowerY)
+  const yMid = snapY(junctionY)
+  const tip = snapX(end)
   const radius = 8
   const join = 8
   const arrowW = 8
   const arrowH = 9
   const gap = Math.max(0, tip - x0)
-  const spine = Math.min(x0 + Math.max(68, gap * 0.5), tip - arrowW - 24)
-  const lineEnd = Math.max(spine + join + 6, tip - arrowW)
+  const spine = snapX(chainBox.left + Math.min(x0 + Math.max(68, gap * 0.5), tip - arrowW - 24) * scale)
+  const lineEnd = snapX(chainBox.left + Math.max(spine + join + 6, tip - arrowW) * scale)
 
   merge.setAttribute('viewBox', `0 0 ${chain.offsetWidth} ${chain.offsetHeight}`)
   path.setAttribute(

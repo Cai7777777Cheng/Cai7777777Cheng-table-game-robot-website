@@ -1586,19 +1586,19 @@ a { color: inherit; text-decoration: none; }
 .ux-leader-merge-path {
   fill: none;
   stroke: #111;
-  stroke-width: 1;
+  /* The chain is CSS-scaled, and that scale still multiplies the stroke.
+     Divide by --ux-scale so the painted line stays a 1px hairline. */
+  stroke-width: calc(1px / var(--ux-scale, 1));
   stroke-linecap: butt;
   stroke-linejoin: round;
-  vector-effect: non-scaling-stroke;
 }
 
 .ux-leader-merge-arrow {
   fill: none;
   stroke: #111;
-  stroke-width: 1;
+  stroke-width: calc(1px / var(--ux-scale, 1));
   stroke-linecap: round;
   stroke-linejoin: round;
-  vector-effect: non-scaling-stroke;
 }
 
 .ux-leader-link::after {
