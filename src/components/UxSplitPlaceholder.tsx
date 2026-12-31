@@ -326,13 +326,15 @@ function UxChain({ option, active }: { option: (typeof OPTIONS)[number]; active:
     let shown = false
 
     const clearTimer = () => {
-      window.clearTimeout(timer)
+      window.clearInterval(timer)
       timer = 0
     }
 
     const startTimer = () => {
       if (!shown || timer || !photo.complete || photo.naturalWidth === 0) return
-      timer = window.setTimeout(() => setFaceCloseup(true), 800)
+      timer = window.setInterval(() => {
+        setFaceCloseup((current) => !current)
+      }, 800)
     }
 
     const observer = new IntersectionObserver(
@@ -340,6 +342,7 @@ function UxChain({ option, active }: { option: (typeof OPTIONS)[number]; active:
         shown = entries.some((entry) => entry.isIntersecting)
         if (!shown) {
           clearTimer()
+          setFaceCloseup(false)
           return
         }
         startTimer()
