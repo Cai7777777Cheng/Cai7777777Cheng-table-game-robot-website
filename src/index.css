@@ -1563,6 +1563,32 @@ a { color: inherit; text-decoration: none; }
   height: calc(18rem * 3889 / 3902);
   object-fit: contain;
   background: transparent;
+  /* Move the screen's left edge onto the blue-line target at screen height. */
+  transform: translateX(3.83rem);
+}
+
+.ux-merge-icon {
+  position: absolute;
+  display: block;
+  pointer-events: none;
+  color: #3a3a3a;
+}
+
+.ux-merge-icon-face {
+  width: 1.42rem;
+  height: 1.42rem;
+}
+
+.ux-merge-icon-mic {
+  width: 0.8rem;
+  height: 1.78rem;
+}
+
+.ux-merge-icon svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
 }
 
 .ux-leader-link-slot {
