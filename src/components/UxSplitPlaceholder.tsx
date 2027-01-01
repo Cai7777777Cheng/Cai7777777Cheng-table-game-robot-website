@@ -12,7 +12,7 @@ const OPTION_TITLES = {
 const THUMB_CAPTIONS = [
   'Multimedia AIGC visual output matched to emotion and game atmosphere',
   'Robot expression changes',
-  'Robot arm and waist-twist interaction',
+  'Agent searches online trending memes and maps mechanical joint movements to actions',
 ] as const
 
 const robotSrc = `${import.meta.env.BASE_URL}ux-chain-top-left-v1.jpg`
