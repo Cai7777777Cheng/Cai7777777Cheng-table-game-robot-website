@@ -21,7 +21,7 @@ const soundFieldSrc = `${import.meta.env.BASE_URL}ux-left-sound-field-v2.jpg`
 const assembleEndSrc = `${import.meta.env.BASE_URL}page2-assemble-end.jpg`
 const lightsSrc = `${import.meta.env.BASE_URL}page2-lights-on.jpg`
 const expressionSrc = `${import.meta.env.BASE_URL}robot-expression-changes-v2.mp4`
-const faceCloseupSrc = `${import.meta.env.BASE_URL}ux-chain-face-closeup-v3.jpg`
+const faceCloseupSrc = `${import.meta.env.BASE_URL}ux-chain-face-closeup-fabric-v3.jpg`
 const MIC_CAPTION = 'Captures speech content and recognizes volume and emotion'
 const FACE_CAPTION = 'Facial emotion recognition'
 
