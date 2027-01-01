@@ -189,12 +189,54 @@ function placeLeaders(chain: HTMLElement) {
 function roundedArrowHead(tipX: number, y: number, width: number, height: number, radius: number) {
   const base = tipX - width
   const half = height / 2
-  const tipInset = Math.min(radius, width / 3, half)
+  const points = [
+    { x: base, y: y - half },
+    { x: tipX, y },
+    { x: base, y: y + half },
+  ]
+
+  const corners = points.map((vertex, index) => {
+    const prev = points[(index + points.length - 1) % points.length]
+    const next = points[(index + 1) % points.length]
+    const prevDx = prev.x - vertex.x
+    const prevDy = prev.y - vertex.y
+    const nextDx = next.x - vertex.x
+    const nextDy = next.y - vertex.y
+    const prevLen = Math.hypot(prevDx, prevDy) || 1
+    const nextLen = Math.hypot(nextDx, nextDy) || 1
+    const prevUnit = { x: prevDx / prevLen, y: prevDy / prevLen }
+    const nextUnit = { x: nextDx / nextLen, y: nextDy / nextLen }
+    const dot = Math.max(-1, Math.min(1, prevUnit.x * nextUnit.x + prevUnit.y * nextUnit.y))
+    const angle = Math.acos(dot)
+    const maxRadius = Math.min(prevLen, nextLen) * 0.42 * Math.tan(angle / 2)
+    const cornerRadius = Math.min(radius, maxRadius)
+    const tangent = cornerRadius / Math.tan(angle / 2)
+    return {
+      radius: cornerRadius,
+      start: {
+        x: vertex.x + prevUnit.x * tangent,
+        y: vertex.y + prevUnit.y * tangent,
+      },
+      end: {
+        x: vertex.x + nextUnit.x * tangent,
+        y: vertex.y + nextUnit.y * tangent,
+      },
+    }
+  })
+
+  const [rearTop, tip, rearBot] = corners
+  const arc = (corner: (typeof corners)[number]) =>
+    `A ${corner.radius} ${corner.radius} 0 0 1 ${corner.end.x} ${corner.end.y}`
+
   return [
-    `M ${base} ${y - half}`,
-    `L ${tipX - tipInset} ${y - tipInset * 0.42}`,
-    `Q ${tipX} ${y} ${tipX - tipInset} ${y + tipInset * 0.42}`,
-    `L ${base} ${y + half}`,
+    `M ${rearTop.end.x} ${rearTop.end.y}`,
+    `L ${tip.start.x} ${tip.start.y}`,
+    arc(tip),
+    `L ${rearBot.start.x} ${rearBot.start.y}`,
+    arc(rearBot),
+    `L ${rearTop.start.x} ${rearTop.start.y}`,
+    arc(rearTop),
+    'Z',
   ].join(' ')
 }
 
@@ -272,16 +314,27 @@ function placeMergedLeftLeader(
   const tip = snapX(end)
   const radius = 8
   const join = 8
-  // Keep the open hairline readable after the chain is scaled down on narrow screens.
-  const arrowW = Math.max(7.2, 11 / scale)
-  const arrowH = Math.max(5.4, 8 / scale)
-  const arrowRadius = Math.max(1.7, 2.2 / scale)
+  // Keep the rounded outline readable after the chain is scaled down on narrow screens.
+  // Radius stays well below the arrow size so the tip and rear corners round without turning into a blob.
   const lineStart = Math.max(xTop, xBot)
   const agentWidth =
     agentIcon instanceof HTMLElement ? agentIcon.getBoundingClientRect().width / scale : 22.72
-  const flowGap = 6
-  const afterJoin = flowGap + arrowW + flowGap + agentWidth + flowGap + arrowW
   const minSpine = lineStart + radius + 1
+  const corridor = Math.max(0, tip - minSpine - join)
+  let flowGap = 6
+  let arrowW = Math.max(9.2, 12 / scale)
+  let arrowH = Math.max(8.4, 11 / scale)
+  let arrowRadius = Math.max(1.55, 1.85 / scale)
+  const flowWidth = () => flowGap + arrowW + flowGap + agentWidth + flowGap + arrowW
+  if (flowWidth() > corridor) flowGap = 3
+  const minArrowW = 8 / scale
+  while (flowWidth() > corridor && arrowW > minArrowW) {
+    arrowW = Math.max(minArrowW, arrowW - 0.5 / scale)
+    arrowH = arrowW * (11 / 12)
+    arrowRadius = Math.max(1.2 / scale, arrowW * 0.16)
+  }
+  if (flowWidth() > corridor) flowGap = 2
+  const afterJoin = flowWidth()
   const maxSpine = tip - join - afterJoin
   let spineTarget = Math.min(Math.max(minSpine, lineStart + 30), Math.max(minSpine, maxSpine))
   const captionGap = 5 / scale
@@ -292,7 +345,7 @@ function placeMergedLeftLeader(
     const arrow1Tip = joinEnd + flowGap + arrowW
     const agentLeft = arrow1Tip + flowGap
     const agentRight = agentLeft + agentWidth
-    const arrow2Base = Math.min(agentRight + flowGap, tip - arrowW)
+    const arrow2Base = agentRight + flowGap
     if (agentIcon instanceof HTMLElement) {
       const agentBox = agentIcon.getBoundingClientRect()
       agentIcon.style.left = `${agentLeft}px`
@@ -390,9 +443,9 @@ function placeMergedLeftLeader(
       `V ${yMid + join}`,
       `Q ${spine} ${yMid} ${spine + join} ${yMid}`,
       `M ${joinEnd} ${yMid}`,
-      `H ${Math.max(joinEnd, arrow1Tip - 0.35)}`,
+      `H ${Math.max(joinEnd, arrow1Tip - arrowW)}`,
       `M ${arrow2Base} ${yMid}`,
-      `H ${Math.max(arrow2Base, tip - 0.35)}`,
+      `H ${Math.max(arrow2Base, tip - arrowW)}`,
     ].join(' '),
   )
   arrow.setAttribute(
