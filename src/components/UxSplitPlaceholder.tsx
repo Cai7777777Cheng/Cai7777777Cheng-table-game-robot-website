@@ -187,32 +187,15 @@ function placeLeaders(chain: HTMLElement) {
 }
 
 function roundedArrowHead(tipX: number, y: number, width: number, height: number, radius: number) {
-  const points = [
-    [tipX - width, y - height / 2],
-    [tipX, y],
-    [tipX - width, y + height / 2],
-  ] as const
-  const parts: string[] = []
-  for (let i = 0; i < points.length; i += 1) {
-    const prev = points[(i + points.length - 1) % points.length]
-    const curr = points[i]
-    const next = points[(i + 1) % points.length]
-    const inDx = curr[0] - prev[0]
-    const inDy = curr[1] - prev[1]
-    const outDx = next[0] - curr[0]
-    const outDy = next[1] - curr[1]
-    const inLen = Math.hypot(inDx, inDy) || 1
-    const outLen = Math.hypot(outDx, outDy) || 1
-    const corner = Math.min(radius, inLen / 2.4, outLen / 2.4)
-    const startX = curr[0] - (inDx / inLen) * corner
-    const startY = curr[1] - (inDy / inLen) * corner
-    const endX = curr[0] + (outDx / outLen) * corner
-    const endY = curr[1] + (outDy / outLen) * corner
-    parts.push(`${i === 0 ? 'M' : 'L'} ${startX} ${startY}`)
-    parts.push(`Q ${curr[0]} ${curr[1]} ${endX} ${endY}`)
-  }
-  parts.push('Z')
-  return parts.join(' ')
+  const base = tipX - width
+  const half = height / 2
+  const tipInset = Math.min(radius, width / 3, half)
+  return [
+    `M ${base} ${y - half}`,
+    `L ${tipX - tipInset} ${y - tipInset * 0.42}`,
+    `Q ${tipX} ${y} ${tipX - tipInset} ${y + tipInset * 0.42}`,
+    `L ${base} ${y + half}`,
+  ].join(' ')
 }
 
 function placeMergedLeftLeader(
@@ -289,15 +272,16 @@ function placeMergedLeftLeader(
   const tip = snapX(end)
   const radius = 8
   const join = 8
-  const arrowW = 6.8
-  const arrowH = 5.6
-  const arrowRadius = 1.85
+  // Keep the open hairline readable after the chain is scaled down on narrow screens.
+  const arrowW = Math.max(7.2, 11 / scale)
+  const arrowH = Math.max(5.4, 8 / scale)
+  const arrowRadius = Math.max(1.7, 2.2 / scale)
   const lineStart = Math.max(xTop, xBot)
   const agentWidth =
     agentIcon instanceof HTMLElement ? agentIcon.getBoundingClientRect().width / scale : 22.72
   const flowGap = 6
   const afterJoin = flowGap + arrowW + flowGap + agentWidth + flowGap + arrowW
-  const minSpine = lineStart + radius + 4
+  const minSpine = lineStart + radius + 1
   const maxSpine = tip - join - afterJoin
   let spineTarget = Math.min(Math.max(minSpine, lineStart + 30), Math.max(minSpine, maxSpine))
   const captionGap = 5 / scale
@@ -322,18 +306,71 @@ function placeMergedLeftLeader(
     return { spine, joinEnd, arrow1Tip, agentLeft, arrow2Base }
   }
 
+  if (agentCaption instanceof HTMLElement) {
+    agentCaption.classList.remove('is-wrapped')
+    agentCaption.style.width = ''
+    agentCaption.style.fontSize = ''
+  }
   let flow = placeAgent(spineTarget)
   if (agentCaption instanceof HTMLElement && photo instanceof HTMLImageElement) {
-    const captionBox = agentCaption.getBoundingClientRect()
-    const photoBox = photo.getBoundingClientRect()
-    const yFrac = ((captionBox.top + captionBox.bottom) / 2 - photoBox.top) / photoBox.height
-    const edge = artworkEdgeAt(photo, yFrac, 'left')
-    const artLeft = edge === null ? photoBox.left : photoBox.left + edge * photoBox.width
-    const overflow = captionBox.right - (artLeft - 4)
-    if (overflow > 0) {
-      spineTarget = Math.max(minSpine, spineTarget - overflow / scale)
-      flow = placeAgent(spineTarget)
+    const artLeftAtCaption = () => {
+      const captionBox = agentCaption.getBoundingClientRect()
+      const photoBox = photo.getBoundingClientRect()
+      let artLeft = photoBox.right
+      const steps = 10
+      for (let i = 0; i <= steps; i += 1) {
+        const y = captionBox.top + (captionBox.height * i) / steps
+        const yFrac = (y - photoBox.top) / photoBox.height
+        const edge = artworkEdgeAt(photo, yFrac, 'left')
+        const left = edge === null ? photoBox.left : photoBox.left + edge * photoBox.width
+        artLeft = Math.min(artLeft, left)
+      }
+      return artLeft
     }
+    const corridor = () => {
+      const leftLimit = chainBox.left + flow.spine * scale + 4
+      const rightLimit = artLeftAtCaption() - 4
+      return { leftLimit, rightLimit, width: Math.max(0, rightLimit - leftLimit) }
+    }
+    const placeCaption = () => {
+      const captionBox = agentCaption.getBoundingClientRect()
+      const { leftLimit, rightLimit } = corridor()
+      const iconCenter = chainBox.left + (flow.agentLeft + agentWidth / 2) * scale
+      const half = captionBox.width / 2
+      let center = iconCenter
+      if (center - half < leftLimit) center = leftLimit + half
+      if (center + half > rightLimit) center = rightLimit - half
+      if (captionBox.width > rightLimit - leftLimit) center = (leftLimit + rightLimit) / 2
+      agentCaption.style.left = `${(center - chainBox.left) / scale}px`
+    }
+    const fitsCorridor = () => agentCaption.getBoundingClientRect().width <= corridor().width + 0.5
+
+    if (!fitsCorridor()) {
+      agentCaption.classList.add('is-wrapped')
+      const captionStyle = getComputedStyle(agentCaption)
+      const probe = document.createElement('span')
+      probe.textContent = 'processing'
+      probe.style.cssText = `position:absolute;visibility:hidden;white-space:nowrap;font-family:${captionStyle.fontFamily};font-weight:${captionStyle.fontWeight};letter-spacing:${captionStyle.letterSpacing}`
+      document.body.appendChild(probe)
+      let wrapFont = 12
+      let available = Math.max(24, corridor().width)
+      while (wrapFont > 6.5) {
+        probe.style.fontSize = `${wrapFont}px`
+        available = Math.max(24, corridor().width)
+        if (probe.getBoundingClientRect().width <= available) break
+        wrapFont -= 0.5
+      }
+      probe.remove()
+      const applyWrap = () => {
+        available = Math.max(24, corridor().width)
+        agentCaption.style.fontSize = `${wrapFont / scale}px`
+        agentCaption.style.width = `${available / scale}px`
+      }
+      applyWrap()
+      flow = placeAgent(spineTarget)
+      applyWrap()
+    }
+    placeCaption()
   }
 
   const { spine, joinEnd, arrow1Tip, arrow2Base } = flow
@@ -353,9 +390,9 @@ function placeMergedLeftLeader(
       `V ${yMid + join}`,
       `Q ${spine} ${yMid} ${spine + join} ${yMid}`,
       `M ${joinEnd} ${yMid}`,
-      `H ${arrow1Tip - 0.8}`,
+      `H ${Math.max(joinEnd, arrow1Tip - 0.35)}`,
       `M ${arrow2Base} ${yMid}`,
-      `H ${Math.max(arrow2Base, tip - 0.8)}`,
+      `H ${Math.max(arrow2Base, tip - 0.35)}`,
     ].join(' '),
   )
   arrow.setAttribute(

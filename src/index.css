@@ -1737,12 +1737,8 @@ a { color: inherit; text-decoration: none; }
   transform: translateX(-50%);
 }
 
-@media (max-width: 860px) {
-  .ux-merge-agent-caption {
-    width: calc(46px / var(--ux-scale, 1));
-    font-size: calc(8px / var(--ux-scale, 1));
-    white-space: normal;
-  }
+.ux-merge-agent-caption.is-wrapped {
+  white-space: normal;
 }
 
 .ux-leader-link-slot {
@@ -1775,11 +1771,11 @@ a { color: inherit; text-decoration: none; }
 }
 
 .ux-leader-merge-arrow {
-  fill: #111;
+  fill: none;
   stroke: #111;
-  stroke-width: calc(0.45px / var(--ux-scale, 1));
-  stroke-linejoin: round;
+  stroke-width: calc(1px / var(--ux-scale, 1));
   stroke-linecap: round;
+  stroke-linejoin: round;
 }
 
 .ux-leader-link::after {
