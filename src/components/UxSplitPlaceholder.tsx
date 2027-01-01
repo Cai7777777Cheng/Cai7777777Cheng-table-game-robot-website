@@ -10,7 +10,7 @@ const OPTION_TITLES = {
 } as const
 
 const THUMB_CAPTIONS = [
-  'Multimedia AIGC visual output matched to emotion and game atmosphere',
+  'Multimedia AIGC visual output',
   'Robot expression changes',
   'Robot arm and waist-twist interaction',
 ] as const

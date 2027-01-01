@@ -1691,7 +1691,7 @@ a { color: inherit; text-decoration: none; }
   object-fit: contain;
   background: transparent;
   /* Move the screen's left edge onto the blue-line target at screen height. */
-  transform: translateX(3.83rem);
+  transform: translateX(3.42rem);
 }
 
 .ux-merge-icon {
@@ -1914,6 +1914,11 @@ a { color: inherit; text-decoration: none; }
   height: 3.75rem;
   filter: blur(2.6px);
   opacity: 0.78;
+}
+
+.ux-chain-side.has-choice .ux-thumb-choice.is-on {
+  position: relative;
+  z-index: 3;
 }
 
 .ux-chain-side.has-choice .ux-thumb-choice.is-on .ux-thumb {
