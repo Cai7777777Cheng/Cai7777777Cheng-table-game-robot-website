@@ -1,4 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { useReducedMotion } from 'framer-motion'
 import { useNearElement } from '../useNear.tsx'
 
 const OPTIONS = [1, 2, 3] as const
@@ -111,6 +112,21 @@ function localBox(chain: HTMLElement) {
   return { chainBox, scale }
 }
 
+function imageReady(img: HTMLImageElement) {
+  return img.complete && img.naturalWidth > 0
+}
+
+function hideUnsettledLeaders(chain: HTMLElement) {
+  chain.querySelectorAll('.ux-leader-reach').forEach((leader) => {
+    if (leader instanceof HTMLElement) leader.style.width = '0px'
+  })
+  const merge = chain.querySelector('.ux-leader-merge')
+  if (merge instanceof SVGSVGElement) {
+    merge.querySelector('.ux-leader-merge-path')?.setAttribute('d', '')
+    merge.querySelector('.ux-leader-merge-arrow')?.setAttribute('d', '')
+  }
+}
+
 function placeLeaders(chain: HTMLElement) {
   chain.style.position = 'relative'
   const { chainBox, scale } = localBox(chain)
@@ -120,6 +136,13 @@ function placeLeaders(chain: HTMLElement) {
   const leaders = chain.querySelectorAll('.ux-leader-reach')
   const slots = chain.querySelectorAll('.ux-leader-slot')
 
+  // Hidden slot markers report a 0×0 box. Using that as the leader start
+  // stretches the dotted lines across the whole chain until the photo can be sampled.
+  if (photo instanceof HTMLImageElement && !imageReady(photo)) {
+    hideUnsettledLeaders(chain)
+    return
+  }
+
   leaders.forEach((leader, index) => {
     if (!(leader instanceof HTMLElement) || !(thumbs[index] instanceof HTMLElement)) return
     const thumb = thumbs[index].getBoundingClientRect()
@@ -128,9 +151,9 @@ function placeLeaders(chain: HTMLElement) {
 
     if (photo instanceof HTMLImageElement) {
       const photoBox = photo.getBoundingClientRect()
-      const yFrac = (centerY - photoBox.top) / photoBox.height
+      const yFrac = photoBox.height > 0 ? (centerY - photoBox.top) / photoBox.height : 0
       const edge = artworkEdgeAt(photo, yFrac, index === 2 ? 'mainRight' : 'right')
-      if (edge !== null) start = photoBox.left + edge * photoBox.width
+      start = edge === null ? photoBox.right : photoBox.left + edge * photoBox.width
     } else if (main instanceof HTMLElement) {
       start = main.getBoundingClientRect().right
     }
@@ -291,7 +314,7 @@ function placeMergedLeftLeader(
   let end = chainBox.right
   if (photo instanceof HTMLImageElement) {
     const photoBox = photo.getBoundingClientRect()
-    const yFrac = (junctionY - photoBox.top) / photoBox.height
+    const yFrac = photoBox.height > 0 ? (junctionY - photoBox.top) / photoBox.height : 0
     const edge = artworkEdgeAt(photo, yFrac, 'left')
     end = edge === null ? photoBox.left : photoBox.left + edge * photoBox.width
   } else if (main instanceof HTMLElement) {
@@ -480,9 +503,8 @@ function AgentIcon() {
         <path d="M32 7.5 V14" />
         <circle cx="32" cy="6" r="2.3" />
         <rect x="13" y="16" width="38" height="27" rx="8" />
-        <circle cx="24.5" cy="28.5" r="1.7" />
-        <circle cx="39.5" cy="28.5" r="1.7" />
-        <path d="M26 36 H38" />
+        <circle cx="24.5" cy="29.5" r="1.7" />
+        <circle cx="39.5" cy="29.5" r="1.7" />
         <path d="M18 52 C23 46 41 46 46 52" />
       </g>
     </svg>
@@ -697,7 +719,19 @@ function UxChain({ option, active }: { option: (typeof OPTIONS)[number]; active:
     observer.observe(chain)
     window.addEventListener('resize', fit)
     const photo = chain.querySelector('.ux-chain-photo')
-    photo?.addEventListener('load', fit)
+    const markPhoto = () => {
+      if (!(photo instanceof HTMLImageElement)) return
+      photo.classList.toggle('is-pending', !imageReady(photo))
+    }
+    const onPhotoReady = () => {
+      markPhoto()
+      fit()
+    }
+    markPhoto()
+    photo?.addEventListener('load', onPhotoReady)
+    if (photo instanceof HTMLImageElement && !imageReady(photo)) {
+      void photo.decode().then(onPhotoReady).catch(() => {})
+    }
     const torso = chain.querySelector('.ux-thumb-left img')
     torso?.addEventListener('load', fit)
     const onTransitionEnd = () => placeLeaders(chain)
@@ -707,7 +741,10 @@ function UxChain({ option, active }: { option: (typeof OPTIONS)[number]; active:
     const started = performance.now()
     const follow = (now: number) => {
       placeLeaders(chain)
-      if (now - started < 520) frame = requestAnimationFrame(follow)
+      const waitingForPhoto = photo instanceof HTMLImageElement && !imageReady(photo)
+      if (now - started < 520 || (waitingForPhoto && now - started < 8000)) {
+        frame = requestAnimationFrame(follow)
+      }
     }
     frame = requestAnimationFrame(follow)
 
@@ -715,7 +752,7 @@ function UxChain({ option, active }: { option: (typeof OPTIONS)[number]; active:
       cancelAnimationFrame(frame)
       observer.disconnect()
       window.removeEventListener('resize', fit)
-      photo?.removeEventListener('load', fit)
+      photo?.removeEventListener('load', onPhotoReady)
       torso?.removeEventListener('load', fit)
       chain.removeEventListener('transitionend', onTransitionEnd)
       panel.style.height = ''
@@ -887,9 +924,37 @@ function OptionButton({
 }
 
 export function UxSplitPlaceholder() {
+  const reduceMotion = useReducedMotion()
   const [selected, setSelected] = useState<(typeof OPTIONS)[number]>(1)
+  const [shown, setShown] = useState<(typeof OPTIONS)[number]>(1)
+  const [phase, setPhase] = useState<'idle' | 'out' | 'in'>('idle')
+  const switchTimer = useRef(0)
+  const settleTimer = useRef(0)
   const before = OPTIONS.filter((option) => option < selected)
   const after = OPTIONS.filter((option) => option > selected)
+
+  const selectOption = (option: (typeof OPTIONS)[number]) => {
+    if (option === selected) return
+    window.clearTimeout(switchTimer.current)
+    window.clearTimeout(settleTimer.current)
+    setSelected(option)
+    if (reduceMotion) {
+      setShown(option)
+      setPhase('idle')
+      return
+    }
+    setPhase('out')
+    switchTimer.current = window.setTimeout(() => {
+      setShown(option)
+      setPhase('in')
+      settleTimer.current = window.setTimeout(() => setPhase('idle'), 280)
+    }, 180)
+  }
+
+  useEffect(() => () => {
+    window.clearTimeout(switchTimer.current)
+    window.clearTimeout(settleTimer.current)
+  }, [])
 
   return (
     <section className="ux-split" aria-labelledby="ux-split-title">
@@ -897,15 +962,15 @@ export function UxSplitPlaceholder() {
       <div className="ux-split-options" role="tablist" aria-label="Human-Computer Interaction UX Breakdown">
         <div className="ux-split-side left">
           {before.map((option) => (
-            <OptionButton key={option} option={option} selected={false} onSelect={setSelected} />
+            <OptionButton key={option} option={option} selected={false} onSelect={selectOption} />
           ))}
         </div>
         <div className="ux-split-center">
-          <OptionButton option={selected} selected onSelect={setSelected} />
+          <OptionButton option={selected} selected onSelect={selectOption} />
         </div>
         <div className="ux-split-side right">
           {after.map((option) => (
-            <OptionButton key={option} option={option} selected={false} onSelect={setSelected} />
+            <OptionButton key={option} option={option} selected={false} onSelect={selectOption} />
           ))}
         </div>
       </div>
@@ -916,8 +981,20 @@ export function UxSplitPlaceholder() {
         aria-labelledby={`ux-split-tab-${selected}`}
       >
         {OPTIONS.map((option) => (
-          <div key={option} hidden={selected !== option}>
-            <UxChain option={option} active={selected === option} />
+          <div
+            key={option}
+            hidden={shown !== option}
+            className={
+              shown !== option
+                ? 'ux-split-stage'
+                : phase === 'out'
+                  ? 'ux-split-stage is-out'
+                  : phase === 'in'
+                    ? 'ux-split-stage is-in'
+                    : 'ux-split-stage'
+            }
+          >
+            <UxChain option={option} active={shown === option} />
           </div>
         ))}
       </div>

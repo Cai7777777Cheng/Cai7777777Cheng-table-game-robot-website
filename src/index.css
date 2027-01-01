@@ -1349,6 +1349,7 @@ a { color: inherit; text-decoration: none; }
   background: #fff;
   color: #6d6d6d;
   font-size: 0.92rem;
+  transition: width 220ms ease, height 220ms ease, margin-top 220ms ease, border-color 220ms ease, background 220ms ease, color 220ms ease, font-size 220ms ease;
 }
 
 .ux-split-choice.on .ux-split-option {
@@ -1376,6 +1377,40 @@ a { color: inherit; text-decoration: none; }
 .ux-split-panel {
   width: calc(100% + 1.6rem);
   margin: 0 -0.8rem;
+  transition: height 280ms ease;
+}
+
+.ux-split-stage.is-out {
+  opacity: 0;
+  transform: translateY(6px);
+  transition: opacity 180ms ease, transform 180ms ease;
+}
+
+.ux-split-stage.is-in {
+  animation: ux-split-stage-in 280ms ease;
+}
+
+@keyframes ux-split-stage-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ux-split-option,
+  .ux-split-panel,
+  .ux-split-stage.is-out {
+    transition: none;
+  }
+
+  .ux-split-stage.is-in {
+    animation: none;
+  }
 }
 
 .ux-chain {
@@ -1692,6 +1727,10 @@ a { color: inherit; text-decoration: none; }
   background: transparent;
   /* Nudge the center robot a little further left of the earlier screen-edge alignment. */
   transform: translateX(3.01rem);
+}
+
+.ux-chain-photo.is-pending {
+  opacity: 0;
 }
 
 .ux-merge-icon {
