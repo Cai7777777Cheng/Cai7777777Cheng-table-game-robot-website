@@ -24,6 +24,7 @@ const expressionSrc = `${import.meta.env.BASE_URL}robot-expression-changes-v2.mp
 const faceCloseupSrc = `${import.meta.env.BASE_URL}ux-chain-face-closeup-fabric-v3.jpg`
 const MIC_CAPTION = 'Captures speech content and recognizes volume and emotion'
 const FACE_CAPTION = 'Facial emotion recognition'
+const AGENT_CAPTION = 'Agent processing'
 
 type EdgeCache = {
   width: number
@@ -185,6 +186,60 @@ function placeLeaders(chain: HTMLElement) {
   leftLeader.style.top = `${(lineY - chainBox.top) / scale}px`
 }
 
+function roundedArrowHead(tipX: number, y: number, width: number, height: number, radius: number) {
+  const base = tipX - width
+  const half = height / 2
+  const points = [
+    { x: base, y: y - half },
+    { x: tipX, y },
+    { x: base, y: y + half },
+  ]
+
+  const corners = points.map((vertex, index) => {
+    const prev = points[(index + points.length - 1) % points.length]
+    const next = points[(index + 1) % points.length]
+    const prevDx = prev.x - vertex.x
+    const prevDy = prev.y - vertex.y
+    const nextDx = next.x - vertex.x
+    const nextDy = next.y - vertex.y
+    const prevLen = Math.hypot(prevDx, prevDy) || 1
+    const nextLen = Math.hypot(nextDx, nextDy) || 1
+    const prevUnit = { x: prevDx / prevLen, y: prevDy / prevLen }
+    const nextUnit = { x: nextDx / nextLen, y: nextDy / nextLen }
+    const dot = Math.max(-1, Math.min(1, prevUnit.x * nextUnit.x + prevUnit.y * nextUnit.y))
+    const angle = Math.acos(dot)
+    const maxRadius = Math.min(prevLen, nextLen) * 0.42 * Math.tan(angle / 2)
+    const cornerRadius = Math.min(radius, maxRadius)
+    const tangent = cornerRadius / Math.tan(angle / 2)
+    return {
+      radius: cornerRadius,
+      start: {
+        x: vertex.x + prevUnit.x * tangent,
+        y: vertex.y + prevUnit.y * tangent,
+      },
+      end: {
+        x: vertex.x + nextUnit.x * tangent,
+        y: vertex.y + nextUnit.y * tangent,
+      },
+    }
+  })
+
+  const [rearTop, tip, rearBot] = corners
+  const arc = (corner: (typeof corners)[number]) =>
+    `A ${corner.radius} ${corner.radius} 0 0 1 ${corner.end.x} ${corner.end.y}`
+
+  return [
+    `M ${rearTop.end.x} ${rearTop.end.y}`,
+    `L ${tip.start.x} ${tip.start.y}`,
+    arc(tip),
+    `L ${rearBot.start.x} ${rearBot.start.y}`,
+    arc(rearBot),
+    `L ${rearTop.start.x} ${rearTop.start.y}`,
+    arc(rearTop),
+    'Z',
+  ].join(' ')
+}
+
 function placeMergedLeftLeader(
   chain: HTMLElement,
   merge: SVGSVGElement,
@@ -214,6 +269,7 @@ function placeMergedLeftLeader(
   const faceIcon = chain.querySelector('.ux-merge-icon-face')
   const micIcon = chain.querySelector('.ux-merge-icon-mic')
   const agentIcon = chain.querySelector('.ux-merge-icon-agent')
+  const agentCaption = chain.querySelector('.ux-merge-agent-caption')
   const iconGap = 7 * scale
   if (faceIcon instanceof HTMLElement) {
     const faceBox = faceIcon.getBoundingClientRect()
@@ -258,30 +314,119 @@ function placeMergedLeftLeader(
   const tip = snapX(end)
   const radius = 8
   const join = 8
-  const arrowW = 8
-  const arrowH = 9
+  // Keep the rounded outline readable after the chain is scaled down on narrow screens.
+  // Radius stays well below the arrow size so the tip and rear corners round without turning into a blob.
   const lineStart = Math.max(xTop, xBot)
   const agentWidth =
     agentIcon instanceof HTMLElement ? agentIcon.getBoundingClientRect().width / scale : 22.72
-  const flowGap = 6
-  const afterJoin = flowGap + arrowW + flowGap + agentWidth + flowGap + arrowW
-  const minSpine = lineStart + radius + 16
-  const maxSpine = tip - join - afterJoin
-  const spineTarget = Math.min(Math.max(minSpine, lineStart + 30), Math.max(minSpine, maxSpine))
-  const spine = snapX(chainBox.left + spineTarget * scale)
-  const joinEnd = spine + join
-  const arrow1Base = joinEnd + flowGap
-  const arrow1Tip = arrow1Base + arrowW
-  const agentLeft = arrow1Tip + flowGap
-  const agentRight = agentLeft + agentWidth
-  const arrow2Base = Math.min(agentRight + flowGap, tip - arrowW)
-  const arrow2End = tip - arrowW
-
-  if (agentIcon instanceof HTMLElement) {
-    const agentBox = agentIcon.getBoundingClientRect()
-    agentIcon.style.left = `${agentLeft}px`
-    agentIcon.style.top = `${(junctionY - agentBox.height / 2 - chainBox.top) / scale}px`
+  const minSpine = lineStart + radius + 1
+  const corridor = Math.max(0, tip - minSpine - join)
+  let flowGap = 6
+  let arrowW = Math.max(9.2, 12 / scale)
+  let arrowH = Math.max(8.4, 11 / scale)
+  let arrowRadius = Math.max(1.55, 1.85 / scale)
+  const flowWidth = () => flowGap + arrowW + flowGap + agentWidth + flowGap + arrowW
+  if (flowWidth() > corridor) flowGap = 3
+  const minArrowW = 8 / scale
+  while (flowWidth() > corridor && arrowW > minArrowW) {
+    arrowW = Math.max(minArrowW, arrowW - 0.5 / scale)
+    arrowH = arrowW * (11 / 12)
+    arrowRadius = Math.max(1.2 / scale, arrowW * 0.16)
   }
+  if (flowWidth() > corridor) flowGap = 2
+  const afterJoin = flowWidth()
+  const maxSpine = tip - join - afterJoin
+  let spineTarget = Math.min(Math.max(minSpine, lineStart + 30), Math.max(minSpine, maxSpine))
+  const captionGap = 5 / scale
+
+  const placeAgent = (target: number) => {
+    const spine = snapX(chainBox.left + target * scale)
+    const joinEnd = spine + join
+    const arrow1Tip = joinEnd + flowGap + arrowW
+    const agentLeft = arrow1Tip + flowGap
+    const agentRight = agentLeft + agentWidth
+    const arrow2Base = agentRight + flowGap
+    if (agentIcon instanceof HTMLElement) {
+      const agentBox = agentIcon.getBoundingClientRect()
+      agentIcon.style.left = `${agentLeft}px`
+      agentIcon.style.top = `${(junctionY - agentBox.height / 2 - chainBox.top) / scale}px`
+      if (agentCaption instanceof HTMLElement) {
+        const placed = agentIcon.getBoundingClientRect()
+        agentCaption.style.left = `${agentLeft + agentWidth / 2}px`
+        agentCaption.style.top = `${(placed.bottom - chainBox.top) / scale + captionGap}px`
+      }
+    }
+    return { spine, joinEnd, arrow1Tip, agentLeft, arrow2Base }
+  }
+
+  if (agentCaption instanceof HTMLElement) {
+    agentCaption.classList.remove('is-wrapped')
+    agentCaption.style.width = ''
+    agentCaption.style.fontSize = ''
+  }
+  let flow = placeAgent(spineTarget)
+  if (agentCaption instanceof HTMLElement && photo instanceof HTMLImageElement) {
+    const artLeftAtCaption = () => {
+      const captionBox = agentCaption.getBoundingClientRect()
+      const photoBox = photo.getBoundingClientRect()
+      let artLeft = photoBox.right
+      const steps = 10
+      for (let i = 0; i <= steps; i += 1) {
+        const y = captionBox.top + (captionBox.height * i) / steps
+        const yFrac = (y - photoBox.top) / photoBox.height
+        const edge = artworkEdgeAt(photo, yFrac, 'left')
+        const left = edge === null ? photoBox.left : photoBox.left + edge * photoBox.width
+        artLeft = Math.min(artLeft, left)
+      }
+      return artLeft
+    }
+    const corridor = () => {
+      const leftLimit = chainBox.left + flow.spine * scale + 4
+      const rightLimit = artLeftAtCaption() - 4
+      return { leftLimit, rightLimit, width: Math.max(0, rightLimit - leftLimit) }
+    }
+    const placeCaption = () => {
+      const captionBox = agentCaption.getBoundingClientRect()
+      const { leftLimit, rightLimit } = corridor()
+      const iconCenter = chainBox.left + (flow.agentLeft + agentWidth / 2) * scale
+      const half = captionBox.width / 2
+      let center = iconCenter
+      if (center - half < leftLimit) center = leftLimit + half
+      if (center + half > rightLimit) center = rightLimit - half
+      if (captionBox.width > rightLimit - leftLimit) center = (leftLimit + rightLimit) / 2
+      agentCaption.style.left = `${(center - chainBox.left) / scale}px`
+    }
+    const fitsCorridor = () => agentCaption.getBoundingClientRect().width <= corridor().width + 0.5
+
+    if (!fitsCorridor()) {
+      agentCaption.classList.add('is-wrapped')
+      const captionStyle = getComputedStyle(agentCaption)
+      const probe = document.createElement('span')
+      probe.textContent = 'processing'
+      probe.style.cssText = `position:absolute;visibility:hidden;white-space:nowrap;font-family:${captionStyle.fontFamily};font-weight:${captionStyle.fontWeight};letter-spacing:${captionStyle.letterSpacing}`
+      document.body.appendChild(probe)
+      let wrapFont = 12
+      let available = Math.max(24, corridor().width)
+      while (wrapFont > 6.5) {
+        probe.style.fontSize = `${wrapFont}px`
+        available = Math.max(24, corridor().width)
+        if (probe.getBoundingClientRect().width <= available) break
+        wrapFont -= 0.5
+      }
+      probe.remove()
+      const applyWrap = () => {
+        available = Math.max(24, corridor().width)
+        agentCaption.style.fontSize = `${wrapFont / scale}px`
+        agentCaption.style.width = `${available / scale}px`
+      }
+      applyWrap()
+      flow = placeAgent(spineTarget)
+      applyWrap()
+    }
+    placeCaption()
+  }
+
+  const { spine, joinEnd, arrow1Tip, arrow2Base } = flow
 
   merge.setAttribute('viewBox', `0 0 ${chain.offsetWidth} ${chain.offsetHeight}`)
   path.setAttribute(
@@ -298,16 +443,16 @@ function placeMergedLeftLeader(
       `V ${yMid + join}`,
       `Q ${spine} ${yMid} ${spine + join} ${yMid}`,
       `M ${joinEnd} ${yMid}`,
-      `H ${arrow1Base}`,
+      `H ${Math.max(joinEnd, arrow1Tip - arrowW)}`,
       `M ${arrow2Base} ${yMid}`,
-      `H ${Math.max(arrow2Base, arrow2End)}`,
+      `H ${Math.max(arrow2Base, tip - arrowW)}`,
     ].join(' '),
   )
   arrow.setAttribute(
     'd',
     [
-      `M ${arrow1Base} ${yMid - arrowH / 2} L ${arrow1Tip} ${yMid} L ${arrow1Base} ${yMid + arrowH / 2}`,
-      `M ${arrow2End} ${yMid - arrowH / 2} L ${tip} ${yMid} L ${arrow2End} ${yMid + arrowH / 2}`,
+      roundedArrowHead(arrow1Tip, yMid, arrowW, arrowH, arrowRadius),
+      roundedArrowHead(tip, yMid, arrowW, arrowH, arrowRadius),
     ].join(' '),
   )
 }
@@ -584,6 +729,7 @@ function UxChain({ option, active }: { option: (typeof OPTIONS)[number]; active:
           <span className="ux-merge-icon ux-merge-icon-agent" aria-hidden="true">
             <AgentIcon />
           </span>
+          <span className="ux-merge-agent-caption">{AGENT_CAPTION}</span>
           <svg className="ux-leader-merge" aria-hidden="true">
             <path className="ux-leader-merge-path" />
             <path className="ux-leader-merge-arrow" />
