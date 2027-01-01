@@ -21,6 +21,7 @@ const soundFieldSrc = `${import.meta.env.BASE_URL}ux-left-sound-field-v2.jpg`
 const assembleEndSrc = `${import.meta.env.BASE_URL}page2-assemble-end.jpg`
 const lightsSrc = `${import.meta.env.BASE_URL}page2-lights-on.jpg`
 const expressionSrc = `${import.meta.env.BASE_URL}robot-expression-changes-v2.mp4`
+const armSrc = `${import.meta.env.BASE_URL}triple-action-map-3s-v22.mp4`
 const faceCloseupSrc = `${import.meta.env.BASE_URL}ux-chain-face-closeup-fabric-v3.jpg`
 const MIC_CAPTION = 'Captures speech content and recognizes volume and emotion'
 const FACE_CAPTION = 'Facial emotion recognition'
@@ -501,6 +502,64 @@ function MicLogoIcon() {
   )
 }
 
+function ArmThumb() {
+  const frameRef = useRef<HTMLSpanElement>(null)
+  const videoRef = useRef<HTMLVideoElement>(null)
+  const near = useNearElement(frameRef, '240px 0px')
+
+  useEffect(() => {
+    const frame = frameRef.current
+    const video = videoRef.current
+    if (!frame || !video || !near) return
+
+    video.muted = true
+    video.defaultMuted = true
+    video.playsInline = true
+
+    const play = () => {
+      void video.play().catch(() => {})
+    }
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((entry) => entry.isIntersecting)) play()
+        else video.pause()
+      },
+      { threshold: 0.01 },
+    )
+    observer.observe(frame)
+    video.addEventListener('canplay', play)
+    play()
+
+    return () => {
+      observer.disconnect()
+      video.removeEventListener('canplay', play)
+    }
+  }, [near])
+
+  return (
+    <span className="ux-thumb ux-thumb-arm" ref={frameRef}>
+      <video
+        ref={videoRef}
+        src={near ? armSrc : undefined}
+        muted
+        loop
+        autoPlay
+        playsInline
+        controls={false}
+        controlsList="nodownload nofullscreen noremoteplayback"
+        disablePictureInPicture
+        disableRemotePlayback
+        tabIndex={-1}
+        preload={near ? 'auto' : 'none'}
+        width={2432}
+        height={1504}
+        aria-hidden="true"
+      />
+    </span>
+  )
+}
+
 function ExpressionThumb() {
   const frameRef = useRef<HTMLSpanElement>(null)
   const videoRef = useRef<HTMLVideoElement>(null)
@@ -785,7 +844,7 @@ function UxChain({ option, active }: { option: (typeof OPTIONS)[number]; active:
                 ) : index === 1 ? (
                   <ExpressionThumb />
                 ) : (
-                  <span className="ux-thumb" />
+                  <ArmThumb />
                 )}
                 <span className="ux-thumb-caption">{caption}</span>
               </button>

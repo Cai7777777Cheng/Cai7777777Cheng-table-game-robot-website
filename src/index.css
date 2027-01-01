@@ -1875,6 +1875,34 @@ a { color: inherit; text-decoration: none; }
   pointer-events: none;
 }
 
+.ux-thumb-arm {
+  position: relative;
+  overflow: hidden;
+  background: #111;
+}
+
+.ux-thumb-arm video {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  object-position: center;
+  background: #111;
+  pointer-events: none;
+  outline: none;
+}
+
+.ux-thumb-arm video::-webkit-media-controls,
+.ux-thumb-arm video::-webkit-media-controls-enclosure,
+.ux-thumb-arm video::-webkit-media-controls-panel,
+.ux-thumb-arm video::-webkit-media-controls-overlay-enclosure,
+.ux-thumb-arm video::-webkit-media-controls-overlay-play-button,
+.ux-thumb-arm video::-webkit-media-controls-start-playback-button {
+  display: none !important;
+  opacity: 0;
+  pointer-events: none;
+}
+
 .ux-thumb-fade {
   position: relative;
   overflow: hidden;
